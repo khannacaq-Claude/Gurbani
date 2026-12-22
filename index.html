@@ -20843,11 +20843,12 @@ const CalcEngine = (function () {
   function defaults() {
     return {
       shop: { name: '', address: '', phone: '', gstin: '', gstReg: 'No', gstPct: 18, gstLimit: 2000000, revTarget: '', profitTarget: '' },
-      staff: { addon: 0.05, days: 26, hours: 9, rows: blank({ role: '', heads: '', pay: '', machine: 'Yes' }, 8) },
+      staff: { addon: 0.05, days: 26, hours: 9, productive: 0.9, machines: 4,
+        rows: [['Master (cutting + machine)', 1, 0.5], ['Karigar (tailor)', 3, 1], ['Helper', 1, 0]].map((x) => ({ role: x[0], heads: x[1], pay: '', machine: x[2] })).concat(blank({ role: '', heads: '', pay: '', machine: 1 }, 5)) },
       acc: { garments: '', rows: [
         ['Lining cloth', 'm'], ['Thread reels', 'reel'], ['Buttons', 'piece'], ['Zips', 'piece'], ['Canvas / interlining', 'm'], ['Lace', 'm'], ['', ''], ['', ''], ['', ''], ['', '']
       ].map((x) => ({ name: x[0], unit: x[1], stock: '', use: '', cost: '', reorder: '' })) },
-      cost: { shopHours: '', staffFixed: '', power: '', rent: '', shopMin: '', karigarRate: '', accessories: '', chargeNow: '', garment: '',
+      cost: { shopHours: '', staffFixed: '', power: '', rent: '', upkeep: '', shopMin: '', karigarRate: '', accessories: '', chargeNow: '', garment: '',
         rows: ['Simple Suit / Kurti', 'Half Lining Suit', 'Full Lining Suit', 'Simple Blouse', 'Choli Cut Blouse', 'Padded Blouse', 'Halter Neck Blouse', 'Simple Anarkali', 'Western Anarkali', 'Maxi Gown'].map((x) => ({ name: x, shopMin: '', kExtra: '', charge: '' })) },
       margin: { cost: '', chargeNow: '', card: 0.02, margin: '', discount: '', roundUp: 10, list: [0.2, 0.3, 0.4, 0.5, 0.55, 0.6] },
       fabric: { garment: '', base: '', size: 'M', sizeFactor: '', width: 44, allowance: 0.08, roundTo: 0.25, rate: '', perMonth: '',
@@ -20867,7 +20868,7 @@ const CalcEngine = (function () {
       balance: { asOn: '', followAfter: 7, longAfter: 30, rows: blank({ customer: '', orderNo: '', bill: '', paid: '', last: '' }, 16) },
       collect: { orders: '', avg: '', upi: '', days: '', target: '', rows: blank({ date: '', orders: '', cash: '', upi: '' }, 12) },
       monthly: { revenue: '', karigar: '', acc: '', fabric: '', otherPct: 0.02, avg: '', days: '',
-        fixed: [['Staff salaries', ''], ['Rent and upkeep', ''], ['Power', ''], ['Machine service and needles', ''], ['Marketing and print', ''], ['Phone and internet', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', '']].map((x) => ({ name: x[0], amt: x[1] })),
+        fixed: [['Staff salaries', ''], ['Shop rent', ''], ['Power', ''], ['Machine service, needles, backup machine', ''], ['Marketing and print', ''], ['Phone and internet', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', '']].map((x) => ({ name: x[0], amt: x[1] })),
         record: blank({ month: '', revenue: '', variable: '', fixed: '' }, 6) },
       slip: { copy: 'CUSTOMER COPY', orderNo: '', date: '', trial: '', delivery: '', customer: '', contact: '', phone: '', address: '', design: '', master: '', discount: '', advance: '',
         terms: ['Please bring this slip at the trial and at delivery. Alterations after delivery are done at the charges shown at the counter.', 'The order is taken on the advance shown; the balance is paid at delivery.', 'Fabric given by the customer is cut to the meters noted. Shades of fabric and thread can differ a little from the sample.'],
@@ -20882,12 +20883,17 @@ const CalcEngine = (function () {
     const st = S.staff;
     const sRows = st.rows.map((r) => { const name = r.role; const heads = n(r.heads); const pay = name ? heads * n(r.pay) : ''; const withAdd = name ? n(pay) * (1 + n(st.addon)) : ''; return { pay, withAdd }; });
     const staffCostMonth = sum(sRows, (r) => r.withAdd);
-    const atMachines = st.rows.reduce((s, r) => s + (r.role && r.machine === 'Yes' ? n(r.heads) : 0), 0);
+    const mShare = (r) => (r.machine === 'Yes' ? 1 : r.machine === 'No' ? 0 : Math.min(1, n(r.machine)));
+    const atMachines = st.rows.reduce((s, r) => s + (r.role ? n(r.heads) * mShare(r) : 0), 0);
+    const productive = has(st.productive) ? n(st.productive) : 1;
+    const machineHours = atMachines * n(st.days) * n(st.hours) * productive;
+    const machinesN = n(st.machines);
     sRows.forEach((r) => { r.share = r.withAdd === '' || staffCostMonth <= 0 ? '' : r.withAdd / staffCostMonth; });
     const big = argmax(st.rows.map((r, i) => ({ r, v: sRows[i].withAdd })), (x) => (x.r.role ? x.v : ''), (x) => x.r.role);
     R.staff = { rows: sRows, onRoll: st.rows.reduce((s, r) => s + (r.role ? n(r.heads) : 0), 0), payMonth: sum(sRows, (r) => r.pay), staffCostMonth,
-      perDay: n(st.days) > 0 ? staffCostMonth / n(st.days) : 0, atMachines,
-      perHour: atMachines * n(st.days) * n(st.hours) <= 0 ? 0 : staffCostMonth / (atMachines * n(st.days) * n(st.hours)), biggest: big ? big.name : '' };
+      perDay: n(st.days) > 0 ? staffCostMonth / n(st.days) : 0, atMachines, machineHours, machines: machinesN,
+      idleMachines: Math.max(0, machinesN - atMachines), utilisation: machinesN > 0 ? Math.min(1, atMachines / machinesN) : 0,
+      perHour: machineHours <= 0 ? 0 : staffCostMonth / machineHours, biggest: big ? big.name : '' };
     const days = n(st.days);
 
     // ---- Tool 12: lining & accessories
@@ -20903,10 +20909,11 @@ const CalcEngine = (function () {
 
     // ---- Tool 01: cost of one garment
     const c = S.cost;
-    const shopHours = n(c.shopHours);
+    const shopHours = pick(c.shopHours, R.staff.machineHours);
     const fixedStaff = pick(c.staffFixed, staffCostMonth);
-    const power = n(c.power), rent = n(c.rent);
-    const shopHourCost = shopHours <= 0 ? 0 : (fixedStaff + power + rent) / shopHours;
+    const power = n(c.power), rent = n(c.rent), upkeep = n(c.upkeep);
+    const poolTot = fixedStaff + power + rent + upkeep;
+    const shopHourCost = shopHours <= 0 ? 0 : poolTot / shopHours;
     const accessories = pick(c.accessories, accPer);
     const shopTime = shopHourCost * n(c.shopMin) / 60;
     const karigarAcc = n(c.karigarRate) + accessories;
@@ -20917,13 +20924,11 @@ const CalcEngine = (function () {
       const cost = shopHourCost * n(r.shopMin) / 60 + n(r.kExtra); const m = n(r.charge) - cost;
       return { cost, margin: m, pct: n(r.charge) <= 0 ? '' : m / n(r.charge), flag: m < 0 ? 'Below cost' : 'OK' }; });
     const low = argmin(c.rows.map((r, i) => ({ r, p: cRows[i].pct })), (x) => x.p, (x) => x.r.name);
-    const fs = shopHours <= 0 || (fixedStaff + power + rent) <= 0 ? 0 : shopTime / (fixedStaff + power + rent);
-    const goes = [['Fixed staff time', shopTime * (fixedStaff + power + rent > 0 ? fixedStaff / (fixedStaff + power + rent) : 0)],
-      ['Power', shopTime * (fixedStaff + power + rent > 0 ? power / (fixedStaff + power + rent) : 0)],
-      ['Rent and upkeep', shopTime * (fixedStaff + power + rent > 0 ? rent / (fixedStaff + power + rent) : 0)],
+    const sh = (v) => shopTime * (poolTot > 0 ? v / poolTot : 0);
+    const goes = [['Staff salaries (master, karigar, helper)', sh(fixedStaff)], ['Power', sh(power)], ['Rent', sh(rent)], ['Machine upkeep', sh(upkeep)],
       ['Karigar piece rate', n(c.karigarRate)], ['Lining and accessories', accessories]];
     const goesTot = goes.reduce((s, g) => s + g[1], 0);
-    R.cost = { shopHourCost, shopTime, karigarAcc, cost: garmentCost, margin: cMargin, marginPct: chargeNow <= 0 ? 0 : cMargin / chargeNow, costShare: chargeNow <= 0 ? 0 : garmentCost / chargeNow,
+    R.cost = { machineHours: shopHours, shopHourCost, shopTime, karigarAcc, cost: garmentCost, margin: cMargin, marginPct: chargeNow <= 0 ? 0 : cMargin / chargeNow, costShare: chargeNow <= 0 ? 0 : garmentCost / chargeNow,
       below: cRows.filter((r) => r.flag === 'Below cost').length, lowest: low ? low.name : '', rows: cRows, fixedStaff, accessories, chargeNow,
       goes: goes.map((g) => ({ name: g[0], v: g[1], share: goesTot <= 0 ? 0 : g[1] / goesTot })) };
 
@@ -21054,8 +21059,8 @@ const CalcEngine = (function () {
     // ---- Tool 13: monthly break-even
     const mo = S.monthly; const rev = pick(mo.revenue, R.collect.month); const kPayM = pick(mo.karigar, kPay); const accM = pick(mo.acc, R.acc.month); const fabM = pick(mo.fabric, R.fabric.fabricMonth);
     const varCost = kPayM + accM + fabM + rev * n(mo.otherPct); const afterVar = rev - varCost; const ofRev = rev <= 0 ? 0 : afterVar / rev;
-    const fixAuto = [staffCostMonth, rent, power];
-    const fixRows = mo.fixed.map((r, i) => (r.name ? (i < 3 ? pick(r.amt, fixAuto[i]) : n(r.amt)) : ''));
+    const fixAuto = [staffCostMonth, rent, power, upkeep];
+    const fixRows = mo.fixed.map((r, i) => (r.name ? (i < 4 ? pick(r.amt, fixAuto[i]) : n(r.amt)) : ''));
     const fixed = sum(fixRows); const be = ofRev <= 0 ? 0 : fixed / ofRev; const profit = afterVar - fixed;
     const avgO = pick(mo.avg, n(co.avg)); const dOpen = pick(mo.days, days);
     const recRows = mo.record.map((r) => { if (!r.month) return { profit: '', pct: '' }; const p = n(r.revenue) - n(r.variable) - n(r.fixed); return { profit: p, pct: n(r.revenue) <= 0 ? '' : p / n(r.revenue) }; });
@@ -21095,7 +21100,7 @@ const CalcEngine = (function () {
   const setp = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; };
   const merge = (d, s) => { if (Array.isArray(d)) { return Array.isArray(s) ? d.map((x, i) => (i < s.length ? merge(x, s[i]) : x)) : d; }
     if (d && typeof d === 'object') { const o = {}; Object.keys(d).forEach((k) => { o[k] = (s && k in s) ? merge(d[k], s[k]) : d[k]; }); return o; } return s === undefined ? d : s; };
-  function load() { let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} S = merge(E.defaults(), saved || {}); if (!saved) { S.shop.name = 'Gurbani Fashion'; S.shop.address = 'A-1915, Ground Floor, Greenfield Colony, Near Gate No. 5, Faridabad'; S.shop.phone = '98998 10977'; } }
+  function load() { let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} S = merge(E.defaults(), saved || {}); S.staff.rows.forEach((r) => { if (r.machine === 'Yes') r.machine = 1; else if (r.machine === 'No') r.machine = 0; }); if (!saved) { S.shop.name = 'Gurbani Fashion'; S.shop.address = 'A-1915, Ground Floor, Greenfield Colony, Near Gate No. 5, Faridabad'; S.shop.phone = '98998 10977'; } }
   function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); }
 
   // ---------- formatting
@@ -21131,9 +21136,9 @@ const CalcEngine = (function () {
       OUT('GST limit tracker', [O('home.sales', 'Taxable sales a year (month revenue x 12)'), O('home.room', 'Room below the GST limit'), O('home.vsLimit', 'Used of the limit', 'pct')]),
       { t: 'help' }] },
     { id: 1, name: '01 Garment cost', icon: '🧵', title: 'Tool 01: Cost of one garment', desc: 'Ek garment banane mein shop ko asal mein kitna kharch aata hai, aur aaj ke charge par kitna bachta hai.', keys: ['cost'], blocks: [
-      IN('This garment', [F('cost.garment', 'Garment name', 'txt'), F('cost.shopHours', 'Shop work hours a month', 'num', 'Kul ghante jab shop mein kaam chalta hai'), F('cost.staffFixed', 'Staff cost a month ₹', 'num', 'Tool 11 se aata hai, chahein to khud likhein', 'R.staff.staffCostMonth'), F('cost.power', 'Power ₹ a month'), F('cost.rent', 'Rent and upkeep ₹ a month'), F('cost.shopMin', 'Shop minutes for this garment'), F('cost.karigarRate', 'Karigar piece rate ₹'), F('cost.accessories', 'Lining and accessories ₹ a garment', 'num', 'Tool 12 se', 'R.acc.perGarment'), F('cost.chargeNow', 'Charge now ₹')]),
-      OUT('Result', [O('cost.shopHourCost', 'Cost of one shop hour'), O('cost.shopTime', 'Shop time cost'), O('cost.karigarAcc', 'Karigar and accessories'), O('cost.cost', 'COST OF THE GARMENT', 'rs', 1), O('cost.margin', 'Margin ₹ at today\'s charge', 'rs', 1), O('cost.marginPct', 'Margin of the charge', 'pct'), O('cost.costShare', 'Cost share of the charge', 'pct')]),
-      TBL('Up to 10 garments side by side', 'cost.rows', [C('Garment', 'name', 'txt'), C('Shop min', 'shopMin'), C('Karigar + extras ₹', 'kExtra'), C('Charge now ₹', 'charge'), D('Cost', 'cost'), D('Margin', 'margin'), D('Of charge', 'pct', 'pct'), D('Flag', 'flag', 'flag')]),
+      IN('This garment', [F('cost.garment', 'Garment name', 'txt'), F('cost.shopHours', 'Machine hours a month', 'num', 'Tool 11 se. Machine par kaam ke kul ghante, shop ke khule ghante nahi', 'R.staff.machineHours'), F('cost.staffFixed', 'Staff cost a month ₹', 'num', 'Tool 11 se aata hai, chahein to khud likhein', 'R.staff.staffCostMonth'), F('cost.power', 'Power ₹ a month'), F('cost.rent', 'Shop rent ₹ a month'), F('cost.upkeep', 'Machine upkeep ₹ a month', 'num', 'Service, needles, backup machine ka kharch'), F('cost.shopMin', 'Machine minutes for this garment', 'num', 'Is garment par machine par kitna time laga'), F('cost.karigarRate', 'Piece-rate / outside work ₹', 'num', 'Salary wale staff ke liye khaali chhodein'), F('cost.accessories', 'Lining and accessories ₹ a garment', 'num', 'Tool 12 se', 'R.acc.perGarment'), F('cost.chargeNow', 'Charge now ₹')]),
+      OUT('Result', [O('cost.shopHourCost', 'Cost of one machine hour'), O('cost.shopTime', 'Machine time cost'), O('cost.karigarAcc', 'Karigar and accessories'), O('cost.cost', 'COST OF THE GARMENT', 'rs', 1), O('cost.margin', 'Margin ₹ at today\'s charge', 'rs', 1), O('cost.marginPct', 'Margin of the charge', 'pct'), O('cost.costShare', 'Cost share of the charge', 'pct')]),
+      TBL('Up to 10 garments side by side', 'cost.rows', [C('Garment', 'name', 'txt'), C('Machine min', 'shopMin'), C('Karigar + extras ₹', 'kExtra'), C('Charge now ₹', 'charge'), D('Cost', 'cost'), D('Margin', 'margin'), D('Of charge', 'pct', 'pct'), D('Flag', 'flag', 'flag')]),
       OUT('Garment check', [O('cost.below', 'Garments below cost', 'int'), O('cost.lowest', 'Lowest margin garment', 'txt')]),
       { t: 'static', title: 'Where the cost goes', rows: 'cost.goes', cols: [D('Head', 'name', 'txt'), D('₹', 'v'), D('Share', 'share', 'pct')] }] },
     { id: 2, name: '02 Charge', icon: '💰', title: 'Tool 02: Charge from target margin', desc: 'Cost aur margin batayein, charge kya rakhna hai wo mil jayega.', keys: ['margin'], blocks: [
@@ -21178,10 +21183,10 @@ const CalcEngine = (function () {
       OUT('Result', [O('collect.day', 'COLLECTION A DAY', 'rs', 1), O('collect.month', 'COLLECTION A MONTH', 'rs', 1), O('collect.cash', 'Cash a day'), O('collect.upiDay', 'UPI / card a day'), O('collect.ordersMonth', 'Orders a month', 'int'), O('collect.over', 'Over / under target'), O('collect.ordersForTarget', 'Orders a day for target', 'num')]),
       TBL('Daily record (last 12 days)', 'collect.rows', [C('Date', 'date', 'date'), C('Orders', 'orders'), C('Cash ₹', 'cash'), C('UPI / card ₹', 'upi'), D('Total', 'total'), D('Target', 'flag', 'flag'), D('Avg order', 'avg')]),
       OUT('Record totals', [O('collect.orders7', 'Orders', 'int'), O('collect.coll7', 'Collection'), O('collect.avg7', 'Average order'), O('collect.onTarget', 'Days on target', 'int'), O('collect.best', 'Best day', 'date')])] },
-    { id: 11, name: '11 Staff', icon: '👥', title: 'Tool 11: Staff cost', desc: 'Staff ka mahine ka kharch aur ek ghante ki lagat.', keys: ['staff'], blocks: [
-      IN('Inputs', [F('staff.addon', 'Add-on (PF, bonus etc.) %', 'pct'), F('staff.days', 'Working days a month'), F('staff.hours', 'Hours a day')]),
-      TBL('Roles (up to 8)', 'staff.rows', [C('Role', 'role', 'txt'), C('Heads', 'heads'), C('Pay each ₹', 'pay'), C('At machine?', 'machine', 'sel'), D('Pay', 'pay'), D('With add-on', 'withAdd'), D('Share', 'share', 'pct')]),
-      OUT('Result', [O('staff.onRoll', 'Staff on roll', 'int'), O('staff.payMonth', 'Pay a month'), O('staff.staffCostMonth', 'STAFF COST A MONTH', 'rs', 1), O('staff.perDay', 'Per working day'), O('staff.atMachines', 'Staff at machines', 'int'), O('staff.perHour', 'STAFF COST PER HOUR', 'rs', 1), O('staff.biggest', 'Biggest cost role', 'txt')])] },
+    { id: 11, name: '11 Staff', icon: '👥', title: 'Tool 11: Staff cost', desc: 'Staff ki salary, machine par kitna time, aur machine ke ek ghante ki lagat. Master ka aadha time machine par ho to 50 likhein.', keys: ['staff'], blocks: [
+      IN('Inputs', [F('staff.addon', 'Add-on (PF, bonus etc.) %', 'pct'), F('staff.days', 'Working days a month'), F('staff.hours', 'Hours a day'), F('staff.productive', 'Productive share of hours %', 'pct', 'Chai, bijli, kaam ka intezaar ke baad asli kaam ka hissa'), F('staff.machines', 'Machines in the shop', 'num', 'Backup machine bhi gino')]),
+      TBL('Roles (up to 8)', 'staff.rows', [C('Role', 'role', 'txt'), C('Heads', 'heads'), C('Pay each ₹', 'pay'), C('Time at machine %', 'machine', 'pct'), D('Pay', 'pay'), D('With add-on', 'withAdd'), D('Share', 'share', 'pct')]),
+      OUT('Result', [O('staff.onRoll', 'Staff on roll', 'int'), O('staff.payMonth', 'Pay a month'), O('staff.staffCostMonth', 'STAFF COST A MONTH', 'rs', 1), O('staff.perDay', 'Per working day'), O('staff.atMachines', 'Machine staff (full-time equivalent)', 'num'), O('staff.machineHours', 'MACHINE HOURS A MONTH', 'num', 1), O('staff.perHour', 'STAFF COST PER MACHINE HOUR', 'rs', 1), O('staff.machines', 'Machines in the shop', 'int'), O('staff.idleMachines', 'Machines free at a time (backup)', 'num'), O('staff.utilisation', 'Machines in use', 'pct'), O('staff.biggest', 'Biggest cost role', 'txt')])] },
     { id: 12, name: '12 Accessories', icon: '🧶', title: 'Tool 12: Lining and accessories stock use', desc: 'Lining, thread, button waghera kitna lagta hai aur kab khatam hoga.', keys: ['acc'], blocks: [
       IN('Inputs', [F('acc.garments', 'Garments a month')]),
       TBL('Accessories (up to 10)', 'acc.rows', [C('Item', 'name', 'txt'), C('Unit', 'unit', 'txt'), C('In stock', 'stock'), C('Use per garment', 'use'), C('₹ per unit', 'cost'), C('Reorder at', 'reorder'), D('Use a month', 'useMonth'), D('Days left', 'daysLeft', 'int'), D('₹ / garment', 'perGarment'), D('Stock ₹', 'stockValue'), D('Flag', 'flag', 'flag')]),
@@ -21223,7 +21228,7 @@ const CalcEngine = (function () {
       const body = Array.from({ length: n }, (_, i) => `<tr>${b.cols.map((c) => {
         if (c.o) return `<td class="o"><span data-o="${b.ro || b.rows}.${i}.${c.o}" data-f="${c.f}"></span></td>`;
         const path = c.p ? `${b.rows}.${i}.${c.p}` : `${b.rows}.${i}`;
-        const opts = c.k === 'sel' ? (c.p === 'machine' ? YN : STAGES) : null;
+        const opts = c.k === 'sel' ? STAGES : null;
         const a = c.a ? c.a + '.' + i : null;
         return `<td>${inputHTML(path, c.k, opts, a, 'sm')}</td>`;
       }).join('')}</tr>`).join('');
