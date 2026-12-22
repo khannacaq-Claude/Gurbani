@@ -2761,6 +2761,40 @@
       .header-wordmark-final { width: 155px; max-width: 155px; }
       .hero-headline { font-size: 22px; }
     }
+      /* ===== Calculators tab ===== */
+    #adminCalc .gc-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    #adminCalc .gc-chip { border: 1px solid #d9c7d1; background: #fff; color: var(--text-ink); padding: 7px 11px; border-radius: 18px; font-size: 13px; cursor: pointer; }
+    #adminCalc .gc-chip.on { background: var(--vivid); color: #fff; border-color: var(--vivid); }
+    #adminCalc .gc-h { margin: 4px 0 2px; }
+    #adminCalc .gc-d { color: #666; font-size: 13px; margin: 0 0 12px; }
+    #adminCalc .gc-card { background: #fff; border: 1px solid #eadfe5; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    #adminCalc .gc-card h4 { margin: 0 0 10px; font-size: 15px; color: var(--vivid-deep); }
+    #adminCalc .gc-card h5 { margin: 14px 0 6px; font-size: 13px; }
+    #adminCalc .gc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 14px; }
+    #adminCalc .gc-f { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #555; }
+    #adminCalc .gc-f em { font-style: normal; font-size: 11px; color: #999; }
+    #adminCalc .gc-in { background: #FFF8DC; border: 1px solid #e2d49a; border-radius: 5px; padding: 8px 9px; font-size: 14px; width: 100%; box-sizing: border-box; color: #222; }
+    #adminCalc .gc-in.sm { padding: 6px 6px; font-size: 13px; min-width: 70px; }
+    #adminCalc .gc-in:focus { outline: 2px solid var(--marigold); }
+    #adminCalc .gc-in::placeholder { color: #a08f5a; font-size: 12px; }
+    #adminCalc .gc-outs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    #adminCalc .gc-o { background: #faf6f8; border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    #adminCalc .gc-o span { font-size: 11px; color: #777; }
+    #adminCalc .gc-o b { font-size: 16px; color: #222; min-height: 20px; }
+    #adminCalc .gc-o.big { background: #f3e6ee; } #adminCalc .gc-o.big b { font-size: 20px; color: var(--vivid-deep); }
+    #adminCalc .gc-scroll { overflow-x: auto; }
+    #adminCalc .gc-t { border-collapse: collapse; font-size: 13px; width: 100%; }
+    #adminCalc .gc-t th { text-align: left; font-size: 11px; color: #666; padding: 4px 4px; white-space: nowrap; background: #faf6f8; }
+    #adminCalc .gc-t th.o { background: #f0e8ed; }
+    #adminCalc .gc-t td { padding: 2px 3px; }
+    #adminCalc .gc-t td.o { background: #faf6f8; white-space: nowrap; padding: 5px 8px; font-weight: 600; }
+    #adminCalc .gc-flag.ok { color: #2e7d32; } #adminCalc .gc-flag.bad { color: #c62828; } #adminCalc .gc-flag.warn { color: #b26a00; }
+    #adminCalc .gc-btn { background: var(--vivid); color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font-size: 14px; cursor: pointer; margin-top: 10px; }
+    #adminCalc .gc-btn.ghost { background: #fff; color: #888; border: 1px solid #ccc; }
+    #adminCalc .gc-help li { margin-bottom: 6px; font-size: 14px; }
+    #adminCalc .gc-bar { display: grid; grid-template-columns: 140px 1fr 90px; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+    #adminCalc .gc-bar i { display: block; height: 12px; background: var(--vivid); border-radius: 3px; }
+    #adminCalc .gc-bar b { text-align: right; }
   </style>
 </head>
 <body>
@@ -4153,6 +4187,7 @@
           <button class="tab-btn" id="adminCashTabBtn" onclick="switchTab(event, 'adminCash'); loadCashDay();" style="display: none;">💵 Cash Register</button>
           <button class="tab-btn" id="adminReconcileTabBtn" onclick="switchTab(event, 'adminReconcile'); loadReconciliationQueue();" style="display: none;">🔄 Reconciliation</button>
           <button class="tab-btn" id="adminInvoicesTabBtn" onclick="switchTab(event, 'adminInvoices'); loadAdminInvoices();" style="display: none;">🧾 Invoices</button>
+          <button class="tab-btn" id="adminCalcTabBtn" onclick="switchTab(event, 'adminCalc'); loadCalculatorsTab();" style="display: none;">🧮 Calculators</button>
         </div>
         <div class="tab-group-dropdown-panel" id="inventoryGroupPanel">
           <button class="tab-btn" id="adminInventoryTabBtn" onclick="switchTab(event, 'adminInventory'); loadInventoryTab('fabrics');" style="display: none;">🧵 Inventory</button>
@@ -5646,6 +5681,9 @@
             <button type="button" onclick="document.getElementById('tryOnFiles').click()" style="background:var(--sand); border:1.5px dashed var(--vivid); color:var(--vivid); border-radius:10px; padding:12px 18px; font-size:14px; font-weight:600; cursor:pointer; margin-bottom:10px;">📷 Suit ki photos chunein (1 se 3)</button>
             <div id="tryOnThumbs" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
             <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:10px; font-size:13px;">
+              <label>Dikhana hai:
+                <select id="tryOnDisplay"><option value="model">Model par</option><option value="dummy">Dummy (mannequin) par</option></select>
+              </label>
               <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="tryOnFace" style="width:18px; height:18px; padding:0; margin:0;"> Chehra dikhe</label>
               <label>Background:
                 <select id="tryOnSetting"><option value="studio">Studio (saaf)</option><option value="outdoor">Garden</option><option value="festive">Festive</option></select>
@@ -5657,6 +5695,13 @@
             <div id="tryOnResults" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;"></div>
             <p style="font-size:11.5px; color:var(--text-muted); margin-top:12px;">⚠️ Ye AI se bani tasveer hai, asli photo nahi. Instagram/WhatsApp par daalte waqt caption mein "AI visual" zaroor likhein. Dress ke rang ya kaam mein thoda fark ho sakta hai, post karne se pehle asli suit se milakar dekh lein.</p>
           </div>
+        </div>
+
+        <!-- CALCULATORS: 15 shop calculators. Manual entry only; values saved in this browser. Not linked to the database yet. -->
+        <div id="adminCalc" class="tab-content">
+          <h3 style="margin:0 0 4px;">🧮 Calculators</h3>
+          <p style="color:#666; font-size:13px; margin:0 0 12px;">Peele box mein aap likhein, safed box mein hisaab apne aap. Abhi sab kuch haath se bharna hai; database se link baad mein hoga.</p>
+          <div id="gcBody"></div>
         </div>
 
         <div id="adminPhotoTools" class="tab-content">
@@ -7228,6 +7273,7 @@
           body: JSON.stringify({
             photos: tryOnPhotos,
             faceVisible: document.getElementById('tryOnFace').checked,
+            display: document.getElementById('tryOnDisplay').value,
             setting: document.getElementById('tryOnSetting').value,
             note: document.getElementById('tryOnNote').value.trim(),
           }),
@@ -8101,6 +8147,7 @@
       adminImportTabBtn: { icon: 'upload', label: 'Import Data' },
       adminPhotoToolsTabBtn: { icon: 'image', label: 'Photo Tools' },
       adminModelTryOnTabBtn: { icon: 'shirt', label: 'Model par dekhein' },
+      adminCalcTabBtn: { icon: 'calculator', label: 'Calculators' },
       adminHelpTabBtn: { icon: 'book-open', label: 'Quick Guide' },
       adminAskClaudeTabBtn: { icon: 'brain', label: 'Ask Claude' },
       adminRewardsTabBtn: { icon: 'star', label: 'Rewards' },
@@ -18612,6 +18659,7 @@
         document.getElementById('adminImportTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
         document.getElementById('adminPhotoToolsTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
         document.getElementById('adminModelTryOnTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+        document.getElementById('adminCalcTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
         document.getElementById('adminHelpTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
         document.getElementById('adminAskClaudeTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
         document.getElementById('adminRewardsTabBtn').style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
@@ -20772,6 +20820,476 @@
       feedback.style.color = '#388e3c';
       feedback.innerHTML = `✅ ठीक है! (${charCount} characters, ${words} words)`;
     }
+
+
+    /* ===== CALCULATORS (admin tab) ===== */
+/* ===== CALC ENGINE: 15 shop calculators (pure functions, no DOM) ===== */
+const CalcEngine = (function () {
+  const n = (x) => { const v = parseFloat(x); return isFinite(v) ? v : 0; };
+  const has = (x) => x !== '' && x !== null && x !== undefined;
+  const pick = (v, auto) => (has(v) ? n(v) : auto);
+  const rnd6 = (v) => Math.round(v * 1e6) / 1e6;
+  const ceilStep = (v, step) => (n(step) <= 0 ? v : Math.ceil(rnd6(v / n(step))) * n(step));
+  const sum = (a, f) => a.reduce((s, x) => s + (f ? n(f(x)) : n(x)), 0);
+  const DAY = 86400000;
+  const toDay = (s) => { if (!s) return NaN; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m) return NaN; return Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY; };
+  const fromDay = (d) => { const x = new Date(d * DAY); return x.toISOString().slice(0, 10); };
+  const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const argmin = (rows, valf, namef) => { let b = null; rows.forEach((r) => { const v = valf(r); if (v === '' || v === null || !isFinite(v)) return; if (b === null || v < b.v) b = { v, name: namef(r) }; }); return b; };
+  const argmax = (rows, valf, namef) => { let b = null; rows.forEach((r) => { const v = valf(r); if (v === '' || v === null || !isFinite(v)) return; if (b === null || v > b.v) b = { v, name: namef(r) }; }); return b; };
+  const blank = (k, c) => Array.from({ length: c }, () => Object.assign({}, k));
+
+  function defaults() {
+    return {
+      shop: { name: '', address: '', phone: '', gstin: '', gstReg: 'No', gstPct: 18, gstLimit: 2000000, revTarget: '', profitTarget: '' },
+      staff: { addon: 0.05, days: 26, hours: 9, rows: blank({ role: '', heads: '', pay: '', machine: 'Yes' }, 8) },
+      acc: { garments: '', rows: [
+        ['Lining cloth', 'm'], ['Thread reels', 'reel'], ['Buttons', 'piece'], ['Zips', 'piece'], ['Canvas / interlining', 'm'], ['Lace', 'm'], ['', ''], ['', ''], ['', ''], ['', '']
+      ].map((x) => ({ name: x[0], unit: x[1], stock: '', use: '', cost: '', reorder: '' })) },
+      cost: { shopHours: '', staffFixed: '', power: '', rent: '', shopMin: '', karigarRate: '', accessories: '', chargeNow: '', garment: '',
+        rows: ['Simple Suit / Kurti', 'Half Lining Suit', 'Full Lining Suit', 'Simple Blouse', 'Choli Cut Blouse', 'Padded Blouse', 'Halter Neck Blouse', 'Simple Anarkali', 'Western Anarkali', 'Maxi Gown'].map((x) => ({ name: x, shopMin: '', kExtra: '', charge: '' })) },
+      margin: { cost: '', chargeNow: '', card: 0.02, margin: '', discount: '', roundUp: 10, list: [0.2, 0.3, 0.4, 0.5, 0.55, 0.6] },
+      fabric: { garment: '', base: '', size: 'M', sizeFactor: '', width: 44, allowance: 0.08, roundTo: 0.25, rate: '', perMonth: '',
+        garments: ['Suit (kameez)', 'Salwar / Pyjama', 'Kurti', 'Blouse', 'Anarkali', 'Lehenga skirt', 'Gown', 'Dupatta', '', ''].map((x) => ({ name: x, meters: '', rate: '' })),
+        sizes: [['S', 0.92], ['M', 1], ['L', 1.08], ['XL', 1.16], ['XXL', 1.25]].map((x) => ({ size: x[0], factor: x[1] })),
+        widths: [36, 40, 44, 54, 58, 60] },
+      karigar: { rows: blank({ name: '', suits: '', rSuit: '', blouses: '', rBlouse: '', alts: '', rAlt: '', target: '', bonus: '', advance: '' }, 9) },
+      design: { name: '', meters: '', chargeM: '', costM: '', dupCharge: '', dupCost: '', handCharge: '', handCost: '', stitchCharge: '', stitchCost: '', liningCharge: '', liningCost: '', finishCharge: '', finishCost: '', advance: 0.5,
+        rows: blank({ name: '', unit: '', qty: '', rate: '' }, 7) },
+      hand: { name: '', waste: 0.1, hours: '', rate: '', stitchK: '', perK: '', margin: '', roundUp: 10, pieces: '',
+        rows: [['Sequins', 'g'], ['Beads', 'g'], ['Zari thread', 'reel'], ['Stones', 'piece'], ['Mirror pieces', 'piece'], ['Embroidery thread', 'reel'], ['', ''], ['', ''], ['', ''], ['', '']].map((x) => ({ name: x[0], unit: x[1], pack: '', packCost: '', used: '' })),
+        hoursList: [8, 10, 14, 18, 24, 30] },
+      alter: { staffHour: '', counterMin: 5,
+        rows: ['Button and hook fix', 'Fitting change', 'Length cut and hem', 'Zip change', 'Fall and pico', 'Sleeve change', '', '', '', ''].map((x) => ({ name: x, minutes: '', extras: '', charge: '', jobs: '' })) },
+      delivery: { asOn: '', cutting: 1, stitching: 3, handwork: 0, trial: 'Yes', trialDays: 1, finishing: 1, queue: '', perDay: '', buffer: 1, dueSoon: 2,
+        rows: blank({ customer: '', orderNo: '', garments: '', due: '', stage: 'Cutting' }, 16) },
+      balance: { asOn: '', followAfter: 7, longAfter: 30, rows: blank({ customer: '', orderNo: '', bill: '', paid: '', last: '' }, 16) },
+      collect: { orders: '', avg: '', upi: '', days: '', target: '', rows: blank({ date: '', orders: '', cash: '', upi: '' }, 12) },
+      monthly: { revenue: '', karigar: '', acc: '', fabric: '', otherPct: 0.02, avg: '', days: '',
+        fixed: [['Staff salaries', ''], ['Rent and upkeep', ''], ['Power', ''], ['Machine service and needles', ''], ['Marketing and print', ''], ['Phone and internet', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', '']].map((x) => ({ name: x[0], amt: x[1] })),
+        record: blank({ month: '', revenue: '', variable: '', fixed: '' }, 6) },
+      slip: { copy: 'CUSTOMER COPY', orderNo: '', date: '', trial: '', delivery: '', customer: '', contact: '', phone: '', address: '', design: '', master: '', discount: '', advance: '',
+        terms: ['Please bring this slip at the trial and at delivery. Alterations after delivery are done at the charges shown at the counter.', 'The order is taken on the advance shown; the balance is paid at delivery.', 'Fabric given by the customer is cut to the meters noted. Shades of fabric and thread can differ a little from the sample.'],
+        extras: blank({ name: '', unit: '', qty: '', rate: '' }, 10) }
+    };
+  }
+
+  function compute(S) {
+    const R = {};
+    const today = todayISO();
+    // ---- Tool 11: staff & karigar cost a day
+    const st = S.staff;
+    const sRows = st.rows.map((r) => { const name = r.role; const heads = n(r.heads); const pay = name ? heads * n(r.pay) : ''; const withAdd = name ? n(pay) * (1 + n(st.addon)) : ''; return { pay, withAdd }; });
+    const staffCostMonth = sum(sRows, (r) => r.withAdd);
+    const atMachines = st.rows.reduce((s, r) => s + (r.role && r.machine === 'Yes' ? n(r.heads) : 0), 0);
+    sRows.forEach((r) => { r.share = r.withAdd === '' || staffCostMonth <= 0 ? '' : r.withAdd / staffCostMonth; });
+    const big = argmax(st.rows.map((r, i) => ({ r, v: sRows[i].withAdd })), (x) => (x.r.role ? x.v : ''), (x) => x.r.role);
+    R.staff = { rows: sRows, onRoll: st.rows.reduce((s, r) => s + (r.role ? n(r.heads) : 0), 0), payMonth: sum(sRows, (r) => r.pay), staffCostMonth,
+      perDay: n(st.days) > 0 ? staffCostMonth / n(st.days) : 0, atMachines,
+      perHour: atMachines * n(st.days) * n(st.hours) <= 0 ? 0 : staffCostMonth / (atMachines * n(st.days) * n(st.hours)), biggest: big ? big.name : '' };
+    const days = n(st.days);
+
+    // ---- Tool 12: lining & accessories
+    const ac = S.acc; const garmentsAcc = n(ac.garments);
+    const aRows = ac.rows.map((r) => { if (!r.name || (!has(r.stock) && !has(r.use) && !has(r.cost))) return { useMonth: '', daysLeft: '', perGarment: '', stockValue: '', flag: '' };
+      const useMonth = n(r.use) * garmentsAcc;
+      return { useMonth, daysLeft: (useMonth <= 0 || days <= 0) ? '' : n(r.stock) / (useMonth / days), perGarment: n(r.use) * n(r.cost), stockValue: n(r.stock) * n(r.cost), flag: n(r.stock) < n(r.reorder) ? 'Reorder' : 'OK' }; });
+    const accPer = sum(aRows, (r) => r.perGarment);
+    const aMin = argmin(ac.rows.map((r, i) => ({ r, d: aRows[i].daysLeft })), (x) => x.d, (x) => x.r.name);
+    const aMax = argmax(ac.rows.map((r, i) => ({ r, d: aRows[i].perGarment })), (x) => x.d, (x) => x.r.name);
+    R.acc = { rows: aRows, perGarment: accPer, month: accPer * garmentsAcc, stockValue: sum(aRows, (r) => r.stockValue), reorder: aRows.filter((r) => r.flag === 'Reorder').length,
+      runsOutFirst: aMin ? aMin.name : '', daysLeft: aMin ? aMin.v : 0, costliest: aMax ? aMax.name : '' };
+
+    // ---- Tool 01: cost of one garment
+    const c = S.cost;
+    const shopHours = n(c.shopHours);
+    const fixedStaff = pick(c.staffFixed, staffCostMonth);
+    const power = n(c.power), rent = n(c.rent);
+    const shopHourCost = shopHours <= 0 ? 0 : (fixedStaff + power + rent) / shopHours;
+    const accessories = pick(c.accessories, accPer);
+    const shopTime = shopHourCost * n(c.shopMin) / 60;
+    const karigarAcc = n(c.karigarRate) + accessories;
+    const garmentCost = shopTime + karigarAcc;
+    const chargeNow = n(c.chargeNow);
+    const cMargin = chargeNow - garmentCost;
+    const cRows = c.rows.map((r) => { if (!r.name || (!has(r.charge) && !has(r.shopMin) && !has(r.kExtra))) return { cost: '', margin: '', pct: '', flag: '' };
+      const cost = shopHourCost * n(r.shopMin) / 60 + n(r.kExtra); const m = n(r.charge) - cost;
+      return { cost, margin: m, pct: n(r.charge) <= 0 ? '' : m / n(r.charge), flag: m < 0 ? 'Below cost' : 'OK' }; });
+    const low = argmin(c.rows.map((r, i) => ({ r, p: cRows[i].pct })), (x) => x.p, (x) => x.r.name);
+    const fs = shopHours <= 0 || (fixedStaff + power + rent) <= 0 ? 0 : shopTime / (fixedStaff + power + rent);
+    const goes = [['Fixed staff time', shopTime * (fixedStaff + power + rent > 0 ? fixedStaff / (fixedStaff + power + rent) : 0)],
+      ['Power', shopTime * (fixedStaff + power + rent > 0 ? power / (fixedStaff + power + rent) : 0)],
+      ['Rent and upkeep', shopTime * (fixedStaff + power + rent > 0 ? rent / (fixedStaff + power + rent) : 0)],
+      ['Karigar piece rate', n(c.karigarRate)], ['Lining and accessories', accessories]];
+    const goesTot = goes.reduce((s, g) => s + g[1], 0);
+    R.cost = { shopHourCost, shopTime, karigarAcc, cost: garmentCost, margin: cMargin, marginPct: chargeNow <= 0 ? 0 : cMargin / chargeNow, costShare: chargeNow <= 0 ? 0 : garmentCost / chargeNow,
+      below: cRows.filter((r) => r.flag === 'Below cost').length, lowest: low ? low.name : '', rows: cRows, fixedStaff, accessories, chargeNow,
+      goes: goes.map((g) => ({ name: g[0], v: g[1], share: goesTot <= 0 ? 0 : g[1] / goesTot })) };
+
+    // ---- Tool 02: charge from target margin
+    const m = S.margin; const mCost = pick(m.cost, garmentCost); const mNow = pick(m.chargeNow, chargeNow);
+    const card = n(m.card), want = n(m.margin), disc = n(m.discount), ru = n(m.roundUp);
+    const chargeAt = want + card >= 1 ? 0 : ceilStep(mCost / (1 - want - card), ru);
+    const chargeList = disc >= 1 ? 0 : ceilStep(chargeAt / (1 - disc), ru);
+    const gap = chargeAt - mNow;
+    R.margin = { cost: mCost, chargeNow: mNow, chargeAt, chargeList, charges: chargeAt * card, left: chargeAt - mCost - chargeAt * card,
+      markup: mCost <= 0 ? 0 : (chargeAt - mCost) / mCost, marginNow: mNow <= 0 ? 0 : (mNow * (1 - card) - mCost) / mNow, gap,
+      verdict: mCost <= 0 ? 'Type a cost' : (gap > 0 ? 'Raise the charge' : 'Margin covered'),
+      list: m.list.map((mm) => { if (!has(mm) || mm === '') return { charge: '', left: '', markup: '' };
+        const ch = n(mm) + card >= 1 ? '' : ceilStep(mCost / (1 - n(mm) - card), ru);
+        return { charge: ch, left: n(ch) <= 0 ? '' : n(ch) * (1 - card) - mCost, markup: (n(ch) <= 0 || mCost <= 0) ? '' : (n(ch) - mCost) / mCost }; }) };
+
+    // ---- Tool 03: fabric meters
+    const f = S.fabric; const widthFactor = n(f.width) <= 0 ? 0 : 44 / n(f.width);
+    const sizeF = (() => { const row = f.sizes.find((s) => s.size === f.size); return pick(f.sizeFactor, row ? n(row.factor) : 1); })();
+    const allow = n(f.allowance); const rt = n(f.roundTo);
+    const buy = (base, factor, wf) => { const raw = n(base) * factor * wf * (1 + allow); return rt <= 0 ? raw : ceilStep(raw, rt); };
+    const needed = n(f.base) * sizeF * widthFactor * (1 + allow);
+    const metersBuy = rt <= 0 ? needed : ceilStep(needed, rt);
+    const fabRate = pick(f.rate, 0);
+    const fabricCostG = metersBuy * fabRate;
+    R.fabric = { widthFactor, sizeFactor: sizeF, needed, metersBuy, leftOver: metersBuy - needed, costG: fabricCostG, perMonthMeters: metersBuy * n(f.perMonth), fabricMonth: fabricCostG * n(f.perMonth),
+      rate: fabRate,
+      garments: f.garments.map((g) => { if (!g.name) return { buy: '', cost: '' }; const b = buy(g.meters, sizeF, widthFactor); return { buy: b, cost: b * (has(g.rate) ? n(g.rate) : fabRate) }; }),
+      sizes: f.sizes.map((s) => { const b = buy(f.base, n(s.factor), widthFactor); return { meters: b, cost: b * fabRate, vsNow: b * fabRate - fabricCostG }; }),
+      widths: f.widths.map((w) => { if (!has(w) || n(w) <= 0) return { meters: '', cost: '' }; const b = buy(f.base, sizeF, 44 / n(w)); return { meters: b, cost: b * fabRate }; }) };
+    const topFab = argmax(f.garments.map((g, i) => ({ g, v: R.fabric.garments[i].cost })), (x) => x.v, (x) => x.g.name);
+    R.fabric.mostFabric = topFab ? topFab.name : '';
+
+    // ---- Tool 06: embroidery & handwork
+    const h = S.hand;
+    const hRows = h.rows.map((r) => { if (!r.name) return { perPack: '', perPiece: '', share: '' };
+      return { perPack: n(r.used) <= 0 ? '' : n(r.pack) / n(r.used), perPiece: n(r.pack) <= 0 ? '' : n(r.packCost) / n(r.pack) * n(r.used) }; });
+    const embTot = sum(hRows, (r) => r.perPiece); hRows.forEach((r) => { r.share = r.perPiece === '' || embTot <= 0 ? '' : r.perPiece / embTot; });
+    const embWaste = embTot * (1 + n(h.waste)); const labour = n(h.hours) * n(h.rate); const mach = n(h.stitchK) * n(h.perK);
+    const hCost = embWaste + labour + mach; const hMar = n(h.margin); const hRu = n(h.roundUp);
+    const hCharge = hMar >= 1 ? 0 : ceilStep(hCost / (1 - hMar), hRu);
+    const pMin = argmin(h.rows.map((r, i) => ({ r, v: hRows[i].perPack })), (x) => x.v, (x) => x.r.name);
+    const piecesPack = pMin ? pMin.v : 0;
+    R.hand = { rows: hRows, embellish: embTot, embWaste, labour, machine: mach, cost: hCost, charge: hCharge, left: hCharge - hCost, runsOut: pMin ? pMin.name : '', piecesPack,
+      packsMonth: piecesPack <= 0 ? 0 : Math.ceil(rnd6(n(h.pieces) / piecesPack)), costMonth: hCost * n(h.pieces),
+      hours: h.hoursList.map((hr) => { if (!has(hr) || hr === '') return { cost: '', charge: '', vsNow: '' }; const cc = embWaste + n(hr) * n(h.rate) + mach; const ch = hMar >= 1 ? '' : ceilStep(cc / (1 - hMar), hRu); return { cost: cc, charge: ch, vsNow: n(ch) - hCharge }; }) };
+
+    // ---- Tool 05: boutique design margin
+    const d = S.design;
+    const dMeters = pick(d.meters, R.fabric.metersBuy); const dChM = n(d.chargeM); const dCostM = pick(d.costM, fabRate);
+    const dHandC = pick(d.handCharge, hCharge); const dHandK = pick(d.handCost, hCost);
+    const dStC = pick(d.stitchCharge, chargeAt); const dStK = pick(d.stitchCost, garmentCost);
+    const oRows = d.rows.map((r) => (r.name ? n(r.qty) * n(r.rate) : ''));
+    const other = sum(oRows);
+    const fabCharge = dMeters * dChM; const workStitch = dHandC + dStC + n(d.liningCharge) + n(d.finishCharge);
+    const price = fabCharge + n(d.dupCharge) + workStitch + other;
+    const dFabCost = dMeters * dCostM;
+    const dCost = dFabCost + n(d.dupCost) + dHandK + dStK + n(d.liningCost) + n(d.finishCost) + other;
+    const heads = [['Fabric', fabCharge], ['Dupatta', n(d.dupCharge)], ['Handwork', dHandC], ['Stitching', dStC], ['Lining and finishing', n(d.liningCharge) + n(d.finishCharge)], ['Other heads', other]];
+    const hTot = heads.reduce((s, x) => s + x[1], 0); const bigH = argmax(heads, (x) => x[1], (x) => x[0]);
+    R.design = { meters: dMeters, fabCharge, workStitch, other, price, advance: Math.round(price * n(d.advance)), fabCost: dFabCost, cost: dCost, profit: price - dCost, margin: price <= 0 ? 0 : (price - dCost) / price,
+      biggest: bigH ? bigH.name : '', heads: heads.map((x) => ({ name: x[0], v: x[1], share: hTot <= 0 ? 0 : x[1] / hTot })), otherRows: oRows,
+      handCharge: dHandC, stitchCharge: dStC, name: d.name };
+
+    // ---- Tool 07: alteration job cost
+    const a = S.alter; const aHour = pick(a.staffHour, R.staff.perHour);
+    const alRows = a.rows.map((r) => { if (!r.name || (!has(r.minutes) && !has(r.charge) && !has(r.extras) && !has(r.jobs))) return { cost: '', margin: '', monthRs: '', monthMargin: '', flag: '' };
+      const cost = aHour * (n(r.minutes) + n(a.counterMin)) / 60 + n(r.extras); const mg = n(r.charge) - cost;
+      return { cost, margin: mg, monthRs: n(r.jobs) * n(r.charge), monthMargin: n(r.jobs) * mg, flag: mg < 0 ? 'Below cost' : 'OK' }; });
+    const alJobs = a.rows.reduce((s, r) => s + (r.name ? n(r.jobs) : 0), 0); const alChg = sum(alRows, (r) => r.monthRs); const alMar = sum(alRows, (r) => r.monthMargin);
+    const alLow = argmin(a.rows.map((r, i) => ({ r, v: alRows[i].margin })), (x) => x.v, (x) => x.r.name);
+    R.alter = { rows: alRows, staffHour: aHour, jobs: alJobs, charges: alChg, margin: alMar, avgMargin: alJobs <= 0 ? 0 : alMar / alJobs, marginPct: alChg <= 0 ? 0 : alMar / alChg,
+      below: alRows.filter((r) => r.flag === 'Below cost').length, lowest: alLow ? alLow.name : '' };
+
+    // ---- Tool 04: karigar piece-rate payout
+    const kg = S.karigar;
+    const kRows = kg.rows.map((r) => { if (!r.name) return { earned: '', pieces: '', atTarget: '', bonus: '', net: '' };
+      const earned = n(r.suits) * n(r.rSuit) + n(r.blouses) * n(r.rBlouse) + n(r.alts) * n(r.rAlt); const pieces = n(r.suits) + n(r.blouses) + n(r.alts);
+      const at = n(r.target) > 0 && pieces >= n(r.target); const bonus = at ? n(r.bonus) : 0;
+      return { earned, pieces, atTarget: at ? 'Yes' : 'No', bonus, net: earned + bonus - n(r.advance) }; });
+    const kPieces = sum(kRows, (r) => r.pieces), kEarn = sum(kRows, (r) => r.earned), kBonus = sum(kRows, (r) => r.bonus); const kPay = kEarn + kBonus;
+    const kAdv = kg.rows.reduce((s, r) => s + (r.name ? n(r.advance) : 0), 0);
+    const kTop = argmax(kg.rows.map((r, i) => ({ r, v: kRows[i].net })), (x) => x.v, (x) => x.r.name);
+    const garmentsMonth = n(S.acc.garments);
+    R.karigar = { rows: kRows, pieces: kPieces, earned: kEarn, bonuses: kBonus, pay: kPay, advances: kAdv, netPayable: kPay - kAdv, avgPiece: kPieces <= 0 ? 0 : kPay / kPieces,
+      perGarment: garmentsMonth <= 0 ? 0 : kPay / garmentsMonth, atTarget: kRows.filter((r) => r.atTarget === 'Yes').length, top: kTop ? kTop.name : '' };
+
+    // ---- Tool 08: delivery & due-date planner
+    const dv = S.delivery; const asOn = dv.asOn || today; const asDay = toDay(asOn);
+    const qDays = n(dv.perDay) <= 0 ? 0 : Math.ceil(rnd6(n(dv.queue) / n(dv.perDay)));
+    const trialYes = dv.trial === 'Yes';
+    const workDays = n(dv.cutting) + n(dv.stitching) + n(dv.handwork) + (trialYes ? n(dv.trialDays) : 0) + n(dv.finishing);
+    const promise = qDays + workDays + n(dv.buffer);
+    const trialDate = trialYes ? fromDay(asDay + qDays + n(dv.cutting) + n(dv.stitching) + n(dv.handwork)) : '';
+    const delDate = fromDay(asDay + promise);
+    const dRows = dv.rows.map((r) => { if (!r.customer) return { left: '', flag: '' };
+      const left = r.stage === 'Delivered' ? '' : (isFinite(toDay(r.due)) ? toDay(r.due) - asDay : 0 - asDay + 0);
+      const flag = r.stage === 'Delivered' ? 'Delivered' : r.stage === 'Ready' ? 'Ready' : (n(left) < 0 ? 'Past due date' : (n(left) <= n(dv.dueSoon) ? 'Due soon' : 'On time'));
+      return { left: isFinite(toDay(r.due)) || r.stage === 'Delivered' ? left : '', flag: isFinite(toDay(r.due)) || r.stage === 'Delivered' ? flag : 'Set a due date' }; });
+    const fewest = argmin(dv.rows.map((r, i) => ({ r, v: dRows[i].left })), (x) => (x.v === '' ? '' : x.v), (x) => x.r.customer);
+    R.delivery = { asOn, queueDays: qDays, workDays, promise, trialDate, delivery: delDate, deliveryDay: WEEK[new Date(toDay(delDate) * DAY).getUTCDay()], rows: dRows,
+      open: dv.rows.filter((r, i) => r.customer && dRows[i].flag !== 'Delivered').length,
+      dueSoon: dRows.filter((r) => r.flag === 'Due soon').length, pastDue: dRows.filter((r) => r.flag === 'Past due date').length, ready: dRows.filter((r) => r.flag === 'Ready').length,
+      inWork: dv.rows.reduce((s, r, i) => s + (r.customer && dRows[i].flag !== 'Delivered' && dRows[i].flag !== 'Ready' ? n(r.garments) : 0), 0), fewest: fewest ? fewest.name : '' };
+
+    // ---- Tool 09: advance & balance tracker
+    const bl = S.balance; const bAs = bl.asOn || today; const bDay = toDay(bAs);
+    const bRows = bl.rows.map((r) => { if (!r.customer) return { balance: '', days: '', flag: '', paidPct: '' };
+      const balance = Math.max(0, n(r.bill) - n(r.paid)); const dd = (balance > 0 && isFinite(toDay(r.last))) ? bDay - toDay(r.last) : '';
+      const flag = balance <= 0 ? 'Paid' : (n(dd) >= n(bl.longAfter) ? 'Long pending' : (n(dd) >= n(bl.followAfter) ? 'Follow up' : 'OK'));
+      return { balance, days: dd, flag, paidPct: n(r.bill) <= 0 ? '' : n(r.paid) / n(r.bill) }; });
+    const bBills = bl.rows.reduce((s, r) => s + (r.customer ? n(r.bill) : 0), 0); const bPaid = bl.rows.reduce((s, r) => s + (r.customer ? n(r.paid) : 0), 0); const bBal = sum(bRows, (r) => r.balance);
+    const owes = argmax(bl.rows.map((r, i) => ({ r, v: bRows[i].balance })), (x) => x.v, (x) => x.r.customer);
+    R.balance = { asOn: bAs, rows: bRows, bills: bBills, paid: bPaid, balance: bBal, collected: bBills <= 0 ? 0 : bPaid / bBills,
+      followUp: bRows.filter((r) => r.flag === 'Follow up').length, longPending: bRows.filter((r) => r.flag === 'Long pending').length,
+      longBalance: bRows.reduce((s, r) => s + (r.flag === 'Long pending' ? n(r.balance) : 0), 0), owesMost: owes && owes.v > 0 ? owes.name : '' };
+
+    // ---- Tool 10: daily orders & collection
+    const co = S.collect; const cDays = pick(co.days, days);
+    const cDay = n(co.orders) * n(co.avg); const cTarget = n(co.target);
+    const dcRows = co.rows.map((r) => { if (n(r.orders) === 0) return { total: '', flag: '', avg: '' }; const tot = n(r.cash) + n(r.upi);
+      return { total: tot, flag: tot >= cTarget ? 'On target' : 'Below', avg: tot / n(r.orders) }; });
+    const cO7 = co.rows.reduce((s, r) => s + n(r.orders), 0); const cC7 = sum(dcRows, (r) => r.total);
+    const best = argmax(co.rows.map((r, i) => ({ r, v: dcRows[i].total })), (x) => x.v, (x) => x.r.date);
+    R.collect = { day: cDay, month: cDay * cDays, cash: cDay * (1 - n(co.upi)), upiDay: cDay * n(co.upi), ordersMonth: n(co.orders) * cDays, over: cDay - cTarget,
+      ordersForTarget: n(co.avg) <= 0 ? 0 : cTarget / n(co.avg), rows: dcRows, orders7: cO7, coll7: cC7, avg7: cO7 <= 0 ? 0 : cC7 / cO7, onTarget: dcRows.filter((r) => r.flag === 'On target').length, best: best ? best.name : '', daysOpen: cDays };
+
+    // ---- Tool 13: monthly break-even
+    const mo = S.monthly; const rev = pick(mo.revenue, R.collect.month); const kPayM = pick(mo.karigar, kPay); const accM = pick(mo.acc, R.acc.month); const fabM = pick(mo.fabric, R.fabric.fabricMonth);
+    const varCost = kPayM + accM + fabM + rev * n(mo.otherPct); const afterVar = rev - varCost; const ofRev = rev <= 0 ? 0 : afterVar / rev;
+    const fixAuto = [staffCostMonth, rent, power];
+    const fixRows = mo.fixed.map((r, i) => (r.name ? (i < 3 ? pick(r.amt, fixAuto[i]) : n(r.amt)) : ''));
+    const fixed = sum(fixRows); const be = ofRev <= 0 ? 0 : fixed / ofRev; const profit = afterVar - fixed;
+    const avgO = pick(mo.avg, n(co.avg)); const dOpen = pick(mo.days, days);
+    const recRows = mo.record.map((r) => { if (!r.month) return { profit: '', pct: '' }; const p = n(r.revenue) - n(r.variable) - n(r.fixed); return { profit: p, pct: n(r.revenue) <= 0 ? '' : p / n(r.revenue) }; });
+    const recN = recRows.filter((r) => r.profit !== '');
+    R.monthly = { revenue: rev, karigar: kPayM, acc: accM, fabric: fabM, variable: varCost, afterVar, ofRev, fixed, fixRows, breakEven: be, profit,
+      aboveBE: rev <= 0 ? 0 : 1 - be / rev, ordersDay: (avgO <= 0 || dOpen <= 0) ? 0 : be / avgO / dOpen, fixAuto, record: recRows, avgProfit: recN.length ? sum(recN, (r) => r.profit) / recN.length : 0 };
+
+    // ---- Tool 14: order slip
+    const sl = S.slip; const gstOn = S.shop.gstReg === 'Yes';
+    const lines = []; const L = (name, unit, qty, rate) => { const amt = Math.round(n(qty) * n(rate)); if (amt > 0 || (n(qty) * n(rate)) > 0) lines.push({ name, unit, qty, rate, amt }); };
+    L('Fabric', 'm', R.design.meters, dChM); L('Dupatta', 'piece', 1, d.dupCharge); L('Handwork and embroidery', 'piece', 1, dHandC); L('Stitching', 'piece', 1, dStC);
+    L('Lining and accessories', 'set', 1, d.liningCharge); L('Fall, pico, tassels, packing', 'set', 1, d.finishCharge);
+    d.rows.forEach((r) => { if (r.name) L(r.name, r.unit, r.qty, r.rate); });
+    const exLines = sl.extras.filter((r) => r.name).map((r) => ({ name: r.name, unit: r.unit, qty: n(r.qty), rate: n(r.rate), amt: Math.round(n(r.qty) * n(r.rate)) }));
+    const exAmt = exLines.reduce((s, x) => s + x.amt, 0); const designAmt = lines.reduce((s, x) => s + x.amt, 0);
+    const orderAmt = designAmt + exAmt; const before = Math.max(0, orderAmt - n(sl.discount)); const gst = gstOn ? Math.round(before * n(S.shop.gstPct) / 100) : 0; const total = before + gst;
+    const advPct = pick(sl.advance, n(d.advance)); const advAmt = Math.round(total * advPct);
+    R.slip = { lines, exLines, designAmt, exAmt, orderAmt, before, gst, total, advance: advAmt, balance: total - advAmt, advPct, trial: sl.trial || trialDate, delivery: sl.delivery || delDate, design: sl.design || d.name };
+
+    // ---- Home: GST limit
+    const sales = rev * 12; R.home = { sales, room: Math.max(0, n(S.shop.gstLimit) - sales), vsLimit: n(S.shop.gstLimit) <= 0 ? 0 : sales / n(S.shop.gstLimit) };
+    // ---- Tool 15: dashboard
+    const rt2 = n(S.shop.revTarget), pt2 = n(S.shop.profitTarget);
+    R.dash = { revVs: rt2 <= 0 ? 0 : rev / rt2, profVs: pt2 <= 0 ? 0 : profit / pt2, revToGo: Math.max(0, rt2 - rev), perDayMore: days <= 0 ? 0 : Math.max(0, rt2 - rev) / days };
+    return R;
+  }
+  return { compute, defaults, todayISO, toDay, fromDay, n };
+})();
+
+/* ===== CALC UI: Calculators admin tab (manual entry, saved on this device only) ===== */
+(function () {
+  const KEY = 'gf_calc_v1';
+  let S = null, R = null, cur = 0, saveT = null;
+  const E = CalcEngine;
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+  const setp = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; };
+  const merge = (d, s) => { if (Array.isArray(d)) { return Array.isArray(s) ? d.map((x, i) => (i < s.length ? merge(x, s[i]) : x)) : d; }
+    if (d && typeof d === 'object') { const o = {}; Object.keys(d).forEach((k) => { o[k] = (s && k in s) ? merge(d[k], s[k]) : d[k]; }); return o; } return s === undefined ? d : s; };
+  function load() { let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} S = merge(E.defaults(), saved || {}); if (!saved) { S.shop.name = 'Gurbani Fashion'; S.shop.address = 'A-1915, Ground Floor, Greenfield Colony, Near Gate No. 5, Faridabad'; S.shop.phone = '98998 10977'; } }
+  function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); }
+
+  // ---------- formatting
+  const inr = (v) => { v = Math.round(v); return (v < 0 ? '-' : '') + '₹' + Math.abs(v).toLocaleString('en-IN'); };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmt(v, f) {
+    if (v === '' || v === null || v === undefined) return '';
+    if (f === 'txt' || f === 'flag') return String(v);
+    if (f === 'date') { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? m[3] + '-' + MON[+m[2] - 1] + '-' + m[1] : String(v); }
+    if (typeof v !== 'number' || !isFinite(v)) return String(v);
+    if (f === 'rs') return inr(v);
+    if (f === 'pct') return (v * 100).toFixed(1) + '%';
+    if (f === 'int') return String(Math.round(v));
+    if (f === 'm') return (Math.round(v * 100) / 100) + ' m';
+    return String(Math.round(v * 100) / 100);
+  }
+  const flagCls = (t) => /Below|Past|Reorder|Long|Raise|Set a due/.test(t) ? 'bad' : /Follow|Due soon/.test(t) ? 'warn' : t ? 'ok' : '';
+
+  // ---------- spec helpers
+  const F = (p, l, k, h, a) => ({ p, l, k: k || 'num', h, a });
+  const O = (o, l, f, big) => ({ o, l, f: f || 'rs', big });
+  const IN = (title, fields, note) => ({ t: 'in', title, fields, note });
+  const OUT = (title, items) => ({ t: 'out', title, items });
+  const TBL = (title, rows, cols, note, ro) => ({ t: 'tbl', title, rows, cols, note, ro });
+  const C = (h, p, k, a) => ({ h, p, k: k || 'num', a });
+  const D = (h, o, f) => ({ h, o, f: f || 'rs' });
+  const YN = ['Yes', 'No'];
+
+  const TOOLS = [
+    { id: 0, name: 'Home', icon: '🏠', title: 'Shop details and targets', desc: 'Pehle yahan shop ki details bharein. Yeh order slip par aur targets mein use hoti hain.', keys: ['shop'], blocks: [
+      IN('Shop details', [F('shop.name', 'Shop name', 'txt'), F('shop.address', 'Address', 'txt'), F('shop.phone', 'Phone', 'txt'), F('shop.gstReg', 'GST registered?', 'sel', null, null), F('shop.gstin', 'GSTIN (if registered)', 'txt'), F('shop.gstPct', 'GST %', 'num'), F('shop.gstLimit', 'GST limit a year ₹', 'num')].map((f) => (f.p === 'shop.gstReg' ? Object.assign(f, { opts: YN }) : f))),
+      IN('Your targets a month', [F('shop.revTarget', 'Revenue target ₹', 'num'), F('shop.profitTarget', 'Profit target ₹', 'num')]),
+      OUT('GST limit tracker', [O('home.sales', 'Taxable sales a year (month revenue x 12)'), O('home.room', 'Room below the GST limit'), O('home.vsLimit', 'Used of the limit', 'pct')]),
+      { t: 'help' }] },
+    { id: 1, name: '01 Garment cost', icon: '🧵', title: 'Tool 01: Cost of one garment', desc: 'Ek garment banane mein shop ko asal mein kitna kharch aata hai, aur aaj ke charge par kitna bachta hai.', keys: ['cost'], blocks: [
+      IN('This garment', [F('cost.garment', 'Garment name', 'txt'), F('cost.shopHours', 'Shop work hours a month', 'num', 'Kul ghante jab shop mein kaam chalta hai'), F('cost.staffFixed', 'Staff cost a month ₹', 'num', 'Tool 11 se aata hai, chahein to khud likhein', 'R.staff.staffCostMonth'), F('cost.power', 'Power ₹ a month'), F('cost.rent', 'Rent and upkeep ₹ a month'), F('cost.shopMin', 'Shop minutes for this garment'), F('cost.karigarRate', 'Karigar piece rate ₹'), F('cost.accessories', 'Lining and accessories ₹ a garment', 'num', 'Tool 12 se', 'R.acc.perGarment'), F('cost.chargeNow', 'Charge now ₹')]),
+      OUT('Result', [O('cost.shopHourCost', 'Cost of one shop hour'), O('cost.shopTime', 'Shop time cost'), O('cost.karigarAcc', 'Karigar and accessories'), O('cost.cost', 'COST OF THE GARMENT', 'rs', 1), O('cost.margin', 'Margin ₹ at today\'s charge', 'rs', 1), O('cost.marginPct', 'Margin of the charge', 'pct'), O('cost.costShare', 'Cost share of the charge', 'pct')]),
+      TBL('Up to 10 garments side by side', 'cost.rows', [C('Garment', 'name', 'txt'), C('Shop min', 'shopMin'), C('Karigar + extras ₹', 'kExtra'), C('Charge now ₹', 'charge'), D('Cost', 'cost'), D('Margin', 'margin'), D('Of charge', 'pct', 'pct'), D('Flag', 'flag', 'flag')]),
+      OUT('Garment check', [O('cost.below', 'Garments below cost', 'int'), O('cost.lowest', 'Lowest margin garment', 'txt')]),
+      { t: 'static', title: 'Where the cost goes', rows: 'cost.goes', cols: [D('Head', 'name', 'txt'), D('₹', 'v'), D('Share', 'share', 'pct')] }] },
+    { id: 2, name: '02 Charge', icon: '💰', title: 'Tool 02: Charge from target margin', desc: 'Cost aur margin batayein, charge kya rakhna hai wo mil jayega.', keys: ['margin'], blocks: [
+      IN('Inputs', [F('margin.cost', 'Cost of garment ₹', 'num', 'Tool 01 se', 'R.cost.cost'), F('margin.chargeNow', 'Charge now ₹', 'num', null, 'R.cost.chargeNow'), F('margin.card', 'Card / UPI / delivery %', 'pct'), F('margin.margin', 'Margin wanted %', 'pct'), F('margin.discount', 'Discount you allow %', 'pct'), F('margin.roundUp', 'Round the charge up to ₹')]),
+      OUT('Result', [O('margin.chargeAt', 'CHARGE AT YOUR MARGIN', 'rs', 1), O('margin.chargeList', 'List price (so a discount still keeps the margin)'), O('margin.charges', 'Card and delivery charges'), O('margin.left', 'Left after all'), O('margin.markup', 'Markup on cost', 'pct'), O('margin.marginNow', 'Margin at today\'s charge', 'pct'), O('margin.gap', 'Gap to today\'s charge'), O('margin.verdict', 'Verdict', 'flag', 1)]),
+      TBL('Charge at different margins', 'margin.list', [C('Margin %', '', 'pct'), D('Charge', 'charge'), D('Left after all', 'left'), D('Markup', 'markup', 'pct')])] },
+    { id: 3, name: '03 Fabric', icon: '📏', title: 'Tool 03: Fabric meters to buy', desc: 'Size, fabric ki chaudai (width) aur wastage ke hisaab se kitna kapda lena hai.', keys: ['fabric'], blocks: [
+      IN('Inputs', [F('fabric.garment', 'Garment', 'txt'), F('fabric.base', 'Meters at 44 inch width, size M'), F('fabric.size', 'Size', 'sel'), F('fabric.sizeFactor', 'Size factor (blank = from table below)'), F('fabric.width', 'Fabric width (inch)'), F('fabric.allowance', 'Shrink / pattern allowance %', 'pct'), F('fabric.roundTo', 'Round up to (m)'), F('fabric.rate', 'Fabric cost ₹ per meter'), F('fabric.perMonth', 'Garments a month')].map((f) => (f.p === 'fabric.size' ? Object.assign(f, { opts: ['S', 'M', 'L', 'XL', 'XXL'] }) : f))),
+      OUT('Result', [O('fabric.widthFactor', 'Width factor', 'num'), O('fabric.sizeFactor', 'Size factor', 'num'), O('fabric.needed', 'Meters needed', 'm'), O('fabric.metersBuy', 'METERS TO BUY', 'm', 1), O('fabric.leftOver', 'Left over', 'm'), O('fabric.costG', 'Fabric cost of one garment', 'rs', 1), O('fabric.perMonthMeters', 'Meters a month', 'm'), O('fabric.fabricMonth', 'Fabric cost a month')]),
+      TBL('Other garments at this size and width', 'fabric.garments', [C('Garment', 'name', 'txt'), C('Base meters (44 in, M)', 'meters'), C('₹ per m (blank = above)', 'rate'), D('Meters to buy', 'buy', 'm'), D('Fabric cost', 'cost')]),
+      OUT('Most fabric', [O('fabric.mostFabric', 'Costliest fabric garment', 'txt')]),
+      TBL('By size', 'fabric.sizes', [C('Size', 'size', 'txt'), C('Factor', 'factor'), D('Meters', 'meters', 'm'), D('Fabric cost', 'cost'), D('Vs now', 'vsNow')]),
+      TBL('By fabric width', 'fabric.widths', [C('Width (inch)', '', 'num'), D('Meters', 'meters', 'm'), D('Fabric cost', 'cost')])] },
+    { id: 4, name: '04 Karigar pay', icon: '✂️', title: 'Tool 04: Karigar piece-rate payout', desc: 'Har karigar ne is mahine kitne piece banaye, rate, bonus aur advance ke baad kitna dena hai.', keys: ['karigar'], blocks: [
+      TBL('Karigar sheet (up to 9)', 'karigar.rows', [C('Karigar', 'name', 'txt'), C('Suits', 'suits'), C('₹ / suit', 'rSuit'), C('Blouses', 'blouses'), C('₹ / blouse', 'rBlouse'), C('Alterations', 'alts'), C('₹ each', 'rAlt'), C('Target pieces', 'target'), C('Bonus ₹', 'bonus'), C('Advance ₹', 'advance'), D('Earned', 'earned'), D('Pieces', 'pieces', 'int'), D('At target', 'atTarget', 'flag'), D('Net to pay', 'net')]),
+      OUT('Totals', [O('karigar.pay', 'KARIGAR PAY (earned + bonus)', 'rs', 1), O('karigar.advances', 'Advances to cut'), O('karigar.netPayable', 'NET PAYABLE', 'rs', 1), O('karigar.pieces', 'Pieces', 'int'), O('karigar.avgPiece', 'Average ₹ a piece'), O('karigar.perGarment', 'Pay per garment (needs Tool 12 garments a month)'), O('karigar.atTarget', 'Karigars at target', 'int'), O('karigar.top', 'Top earner', 'txt')])] },
+    { id: 5, name: '05 Design price', icon: '👗', title: 'Tool 05: Boutique design margin', desc: 'Ek design ka poora price: kapda, dupatta, handwork, silai, lining aur finishing, aur usme kitna munafa.', keys: ['design'], blocks: [
+      IN('Design', [F('design.name', 'Design / customer order', 'txt'), F('design.meters', 'Fabric meters', 'num', 'Tool 03 se', 'R.fabric.metersBuy'), F('design.chargeM', 'Fabric charge ₹ per meter'), F('design.costM', 'Fabric cost ₹ per meter', 'num', null, 'R.fabric.rate'), F('design.dupCharge', 'Dupatta charge ₹'), F('design.dupCost', 'Dupatta cost ₹'), F('design.handCharge', 'Handwork charge ₹', 'num', 'Tool 06 se', 'R.hand.charge'), F('design.handCost', 'Handwork cost ₹', 'num', null, 'R.hand.cost'), F('design.stitchCharge', 'Stitching charge ₹', 'num', 'Tool 02 se', 'R.margin.chargeAt'), F('design.stitchCost', 'Stitching cost ₹', 'num', 'Tool 01 se', 'R.cost.cost'), F('design.liningCharge', 'Lining and accessories charge ₹'), F('design.liningCost', 'Lining and accessories cost ₹'), F('design.finishCharge', 'Fall, pico, tassels, packing charge ₹'), F('design.finishCost', 'Fall, pico, tassels, packing cost ₹'), F('design.advance', 'Advance at order %', 'pct')]),
+      TBL('Other heads (up to 7)', 'design.rows', [C('What', 'name', 'txt'), C('Unit', 'unit', 'txt'), C('Qty', 'qty'), C('₹ each', 'rate')]),
+      OUT('Result', [O('design.price', 'DESIGN PRICE', 'rs', 1), O('design.advance', 'Advance to take'), O('design.cost', 'Total cost'), O('design.profit', 'PROFIT', 'rs', 1), O('design.margin', 'Margin', 'pct', 1), O('design.fabCharge', 'Fabric charge'), O('design.workStitch', 'Work and stitching charge'), O('design.other', 'Other heads'), O('design.biggest', 'Biggest head', 'txt')]),
+      { t: 'static', title: 'Where the price goes', rows: 'design.heads', cols: [D('Head', 'name', 'txt'), D('₹', 'v'), D('Share', 'share', 'pct')] }] },
+    { id: 6, name: '06 Handwork', icon: '🪡', title: 'Tool 06: Embroidery and handwork', desc: 'Moti, sequins, thread aur mehnat mila kar ek piece ke handwork ki lagat aur charge.', keys: ['hand'], blocks: [
+      IN('Work', [F('hand.name', 'Work / design', 'txt'), F('hand.waste', 'Waste %', 'pct'), F('hand.hours', 'Hours of hand work'), F('hand.rate', 'Labour ₹ per hour'), F('hand.stitchK', 'Machine stitches (thousands)'), F('hand.perK', 'Machine ₹ per 1000 stitches'), F('hand.margin', 'Margin wanted %', 'pct'), F('hand.roundUp', 'Round the charge up to ₹'), F('hand.pieces', 'Pieces a month')]),
+      TBL('Embellishments used in one piece (up to 10)', 'hand.rows', [C('Item', 'name', 'txt'), C('Unit', 'unit', 'txt'), C('Pack size', 'pack'), C('Pack cost ₹', 'packCost'), C('Used per piece', 'used'), D('Pieces per pack', 'perPack', 'int'), D('₹ per piece', 'perPiece'), D('Share', 'share', 'pct')]),
+      OUT('Result', [O('hand.embellish', 'Embellishment cost'), O('hand.embWaste', 'With waste'), O('hand.labour', 'Labour'), O('hand.machine', 'Machine'), O('hand.cost', 'COST OF THE WORK', 'rs', 1), O('hand.charge', 'CHARGE FOR THE WORK', 'rs', 1), O('hand.left', 'Left'), O('hand.runsOut', 'Runs out first', 'txt'), O('hand.packsMonth', 'Packs a month', 'int'), O('hand.costMonth', 'Work cost a month')]),
+      TBL('If the hours change', 'hand.hoursList', [C('Hours', '', 'num'), D('Cost', 'cost'), D('Charge', 'charge'), D('Vs now', 'vsNow')], null, 'hand.hours')] },
+    { id: 7, name: '07 Alterations', icon: '📎', title: 'Tool 07: Alteration charges', desc: 'Chhote alteration jobs par asal kharch aur munafa.', keys: ['alter'], blocks: [
+      IN('Inputs', [F('alter.staffHour', 'Staff cost ₹ per hour', 'num', 'Tool 11 se', 'R.staff.perHour'), F('alter.counterMin', 'Counter minutes a job')]),
+      TBL('Jobs (up to 10)', 'alter.rows', [C('Job', 'name', 'txt'), C('Minutes', 'minutes'), C('Extras ₹', 'extras'), C('Charge ₹', 'charge'), C('Jobs a month', 'jobs'), D('Cost', 'cost'), D('Margin', 'margin'), D('Month ₹', 'monthRs'), D('Month margin', 'monthMargin'), D('Flag', 'flag', 'flag')]),
+      OUT('Totals', [O('alter.jobs', 'Jobs a month', 'int'), O('alter.charges', 'Charges a month'), O('alter.margin', 'Margin a month', 'rs', 1), O('alter.avgMargin', 'Average margin a job'), O('alter.marginPct', 'Margin of charges', 'pct'), O('alter.below', 'Jobs below cost', 'int'), O('alter.lowest', 'Lowest margin job', 'txt')])] },
+    { id: 8, name: '08 Delivery', icon: '📅', title: 'Tool 08: Delivery and due-date planner', desc: 'Naye order ko kab ka din (promise) dena hai, aur khule orders ki halat.', keys: ['delivery'], blocks: [
+      IN('Promise a date', [F('delivery.asOn', 'As on date (blank = today)', 'date'), F('delivery.queue', 'Orders ahead in the queue'), F('delivery.perDay', 'Orders finished a day'), F('delivery.cutting', 'Cutting days'), F('delivery.stitching', 'Stitching days'), F('delivery.handwork', 'Handwork days'), F('delivery.trial', 'Trial?', 'sel'), F('delivery.trialDays', 'Trial days'), F('delivery.finishing', 'Finishing days'), F('delivery.buffer', 'Buffer days'), F('delivery.dueSoon', '"Due soon" within days')].map((f) => (f.p === 'delivery.trial' ? Object.assign(f, { opts: YN }) : f))),
+      OUT('Result', [O('delivery.queueDays', 'Queue days', 'int'), O('delivery.workDays', 'Work days', 'int'), O('delivery.promise', 'DAYS TO PROMISE', 'int', 1), O('delivery.trialDate', 'Trial date', 'date'), O('delivery.delivery', 'DELIVERY DATE', 'date', 1), O('delivery.deliveryDay', 'Day', 'txt')]),
+      TBL('Open orders (up to 16)', 'delivery.rows', [C('Customer', 'customer', 'txt'), C('Order no.', 'orderNo', 'txt'), C('Garments', 'garments'), C('Due date', 'due', 'date'), C('Stage', 'stage', 'sel'), D('Days left', 'left', 'int'), D('Flag', 'flag', 'flag')]),
+      OUT('Totals', [O('delivery.open', 'Open orders', 'int'), O('delivery.dueSoon', 'Due soon', 'int'), O('delivery.pastDue', 'Past due date', 'int', 1), O('delivery.ready', 'Ready', 'int'), O('delivery.inWork', 'Garments in work', 'int'), O('delivery.fewest', 'Fewest days left', 'txt')])] },
+    { id: 9, name: '09 Balances', icon: '🧾', title: 'Tool 09: Advance and balance tracker', desc: 'Kis customer se kitna baaki hai aur kisko phone karna hai.', keys: ['balance'], blocks: [
+      IN('Inputs', [F('balance.asOn', 'As on date (blank = today)', 'date'), F('balance.followAfter', 'Follow up after days'), F('balance.longAfter', 'Long pending after days')]),
+      TBL('Customers (up to 16)', 'balance.rows', [C('Customer', 'customer', 'txt'), C('Order no.', 'orderNo', 'txt'), C('Bill ₹', 'bill'), C('Paid so far ₹', 'paid'), C('Last paid on', 'last', 'date'), D('Balance', 'balance'), D('Days', 'days', 'int'), D('Flag', 'flag', 'flag'), D('Paid', 'paidPct', 'pct')]),
+      OUT('Totals', [O('balance.bills', 'Bills'), O('balance.paid', 'Paid'), O('balance.balance', 'BALANCE TO COLLECT', 'rs', 1), O('balance.collected', 'Collected', 'pct'), O('balance.followUp', 'Customers to follow up', 'int'), O('balance.longPending', 'Long pending', 'int'), O('balance.longBalance', 'Long pending balance'), O('balance.owesMost', 'Owes most', 'txt')])] },
+    { id: 10, name: '10 Collection', icon: '📈', title: 'Tool 10: Daily orders and collection', desc: 'Roz ke orders aur collection, target ke saamne.', keys: ['collect'], blocks: [
+      IN('Daily plan', [F('collect.orders', 'Orders a day'), F('collect.avg', 'Average order ₹'), F('collect.upi', 'UPI / card share %', 'pct'), F('collect.days', 'Days open a month', 'num', 'Tool 11 se', 'R.staff.days'), F('collect.target', 'Collection target a day ₹')]),
+      OUT('Result', [O('collect.day', 'COLLECTION A DAY', 'rs', 1), O('collect.month', 'COLLECTION A MONTH', 'rs', 1), O('collect.cash', 'Cash a day'), O('collect.upiDay', 'UPI / card a day'), O('collect.ordersMonth', 'Orders a month', 'int'), O('collect.over', 'Over / under target'), O('collect.ordersForTarget', 'Orders a day for target', 'num')]),
+      TBL('Daily record (last 12 days)', 'collect.rows', [C('Date', 'date', 'date'), C('Orders', 'orders'), C('Cash ₹', 'cash'), C('UPI / card ₹', 'upi'), D('Total', 'total'), D('Target', 'flag', 'flag'), D('Avg order', 'avg')]),
+      OUT('Record totals', [O('collect.orders7', 'Orders', 'int'), O('collect.coll7', 'Collection'), O('collect.avg7', 'Average order'), O('collect.onTarget', 'Days on target', 'int'), O('collect.best', 'Best day', 'date')])] },
+    { id: 11, name: '11 Staff', icon: '👥', title: 'Tool 11: Staff cost', desc: 'Staff ka mahine ka kharch aur ek ghante ki lagat.', keys: ['staff'], blocks: [
+      IN('Inputs', [F('staff.addon', 'Add-on (PF, bonus etc.) %', 'pct'), F('staff.days', 'Working days a month'), F('staff.hours', 'Hours a day')]),
+      TBL('Roles (up to 8)', 'staff.rows', [C('Role', 'role', 'txt'), C('Heads', 'heads'), C('Pay each ₹', 'pay'), C('At machine?', 'machine', 'sel'), D('Pay', 'pay'), D('With add-on', 'withAdd'), D('Share', 'share', 'pct')]),
+      OUT('Result', [O('staff.onRoll', 'Staff on roll', 'int'), O('staff.payMonth', 'Pay a month'), O('staff.staffCostMonth', 'STAFF COST A MONTH', 'rs', 1), O('staff.perDay', 'Per working day'), O('staff.atMachines', 'Staff at machines', 'int'), O('staff.perHour', 'STAFF COST PER HOUR', 'rs', 1), O('staff.biggest', 'Biggest cost role', 'txt')])] },
+    { id: 12, name: '12 Accessories', icon: '🧶', title: 'Tool 12: Lining and accessories stock use', desc: 'Lining, thread, button waghera kitna lagta hai aur kab khatam hoga.', keys: ['acc'], blocks: [
+      IN('Inputs', [F('acc.garments', 'Garments a month')]),
+      TBL('Accessories (up to 10)', 'acc.rows', [C('Item', 'name', 'txt'), C('Unit', 'unit', 'txt'), C('In stock', 'stock'), C('Use per garment', 'use'), C('₹ per unit', 'cost'), C('Reorder at', 'reorder'), D('Use a month', 'useMonth'), D('Days left', 'daysLeft', 'int'), D('₹ / garment', 'perGarment'), D('Stock ₹', 'stockValue'), D('Flag', 'flag', 'flag')]),
+      OUT('Totals', [O('acc.perGarment', 'ACCESSORIES PER GARMENT', 'rs', 1), O('acc.month', 'Per month'), O('acc.stockValue', 'Stock value'), O('acc.reorder', 'To reorder', 'int'), O('acc.runsOutFirst', 'Runs out first', 'txt'), O('acc.daysLeft', 'Days left', 'int'), O('acc.costliest', 'Costliest per garment', 'txt')])] },
+    { id: 13, name: '13 Break-even', icon: '⚖️', title: 'Tool 13: Monthly break-even', desc: 'Mahine mein kitna kaam chahiye taaki kharch nikal jaye, aur uske upar kitna munafa.', keys: ['monthly'], blocks: [
+      IN('Revenue and variable costs', [F('monthly.revenue', 'Revenue a month ₹', 'num', 'Tool 10 se', 'R.collect.month'), F('monthly.karigar', 'Karigar pay ₹', 'num', 'Tool 04 se', 'R.karigar.pay'), F('monthly.acc', 'Accessories ₹', 'num', 'Tool 12 se', 'R.acc.month'), F('monthly.fabric', 'Fabric bought for designs ₹', 'num', 'Tool 03 se', 'R.fabric.fabricMonth'), F('monthly.otherPct', 'Other variable cost % of revenue', 'pct'), F('monthly.avg', 'Average order ₹', 'num', null, 'S.collect.avg'), F('monthly.days', 'Days open', 'num', null, 'R.collect.daysOpen')]),
+      TBL('Fixed costs a month (up to 11)', 'monthly.fixed', [C('Cost', 'name', 'txt'), C('₹ a month', 'amt', 'num', 'R.monthly.fixAuto')]),
+      OUT('Result', [O('monthly.variable', 'Variable costs'), O('monthly.afterVar', 'Left after variable costs'), O('monthly.ofRev', 'Share of revenue', 'pct'), O('monthly.fixed', 'FIXED COSTS'), O('monthly.breakEven', 'BREAK-EVEN REVENUE', 'rs', 1), O('monthly.profit', 'PROFIT THIS MONTH', 'rs', 1), O('monthly.aboveBE', 'Above break-even', 'pct'), O('monthly.ordersDay', 'Orders a day to break even', 'num')]),
+      TBL('Monthly record (6 months)', 'monthly.record', [C('Month', 'month', 'txt'), C('Revenue ₹', 'revenue'), C('Variable ₹', 'variable'), C('Fixed ₹', 'fixed'), D('Profit', 'profit'), D('Profit %', 'pct', 'pct')]),
+      OUT('Average', [O('monthly.avgProfit', 'Average monthly profit')])] },
+    { id: 14, name: '14 Order slip', icon: '🖨️', title: 'Tool 14: A4 order slip', desc: 'Customer ke liye A4 order slip. Design Tool 05 se aati hai, aap extras aur advance jod sakte hain.', keys: ['slip'], blocks: [
+      IN('Slip details', [F('slip.copy', 'Copy line', 'txt'), F('slip.orderNo', 'Order no.', 'txt'), F('slip.customer', 'Customer', 'txt'), F('slip.contact', 'Contact person', 'txt'), F('slip.phone', 'Phone', 'txt'), F('slip.address', 'Address', 'txt'), F('slip.design', 'Design', 'txt', null, 'S.design.name'), F('slip.master', 'Master', 'txt'), F('slip.date', 'Date (blank = today)', 'date'), F('slip.trial', 'Trial date', 'date', null, 'R.delivery.trialDate'), F('slip.delivery', 'Delivery date', 'date', null, 'R.delivery.delivery'), F('slip.discount', 'Discount ₹'), F('slip.advance', 'Advance %', 'pct', null, 'S.design.advance')]),
+      TBL('Extras on the slip (up to 10)', 'slip.extras', [C('Extra', 'name', 'txt'), C('Unit', 'unit', 'txt'), C('Qty', 'qty'), C('₹ each', 'rate')]),
+      IN('Terms', [F('slip.terms.0', 'Term 1', 'txt'), F('slip.terms.1', 'Term 2', 'txt'), F('slip.terms.2', 'Term 3', 'txt')]),
+      { t: 'slip' }] },
+    { id: 15, name: '15 Dashboard', icon: '📊', title: 'Tool 15: Summary dashboard', desc: 'Aapka mahina ek nazar mein. Sab numbers doosre tools se aate hain.', keys: [], blocks: [
+      OUT('This month', [O('monthly.revenue', 'Revenue', 'rs', 1), O('monthly.profit', 'Profit', 'rs', 1), O('karigar.pay', 'Karigar pay', 'rs', 1), O('balance.balance', 'Customer balance', 'rs', 1), O('delivery.open', 'Open orders', 'int', 1), O('delivery.pastDue', 'Past the due date', 'int', 1)]),
+      IN('Your targets a month', [F('shop.revTarget', 'Revenue target ₹'), F('shop.profitTarget', 'Profit target ₹')]),
+      OUT('Targets', [O('dash.revVs', 'Revenue vs target', 'pct', 1), O('dash.profVs', 'Profit vs target', 'pct', 1), O('dash.revToGo', 'Revenue still to go'), O('dash.perDayMore', 'Extra revenue a day for it')]),
+      OUT('Key numbers from all tools', [O('cost.cost', '01 Cost of the garment'), O('margin.chargeAt', '02 Charge at your margin'), O('fabric.metersBuy', '03 Meters to buy', 'm'), O('karigar.pay', '04 Karigar pay'), O('design.price', '05 Design price'), O('hand.cost', '06 Cost of the work'), O('alter.margin', '07 Alteration margin a month'), O('delivery.promise', '08 Days to promise', 'int'), O('balance.balance', '09 Balance to collect'), O('collect.month', '10 Collection a month'), O('staff.staffCostMonth', '11 Staff cost a month'), O('acc.perGarment', '12 Accessories a garment'), O('monthly.breakEven', '13 Break-even revenue'), O('slip.total', '14 Order total')]),
+      { t: 'bars' }] }
+  ];
+
+  // ---------- render
+  const ip = (path, f, ph) => path;
+  function inputHTML(path, k, opts, a, cls) {
+    if (k === 'sel') return `<select class="gc-in ${cls || ''}" data-i="${path}" data-k="sel">${(opts || []).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+    const type = k === 'date' ? 'date' : 'text';
+    const mode = (k === 'num' || k === 'pct') ? ' inputmode="decimal"' : '';
+    return `<input class="gc-in ${cls || ''}" type="${type}"${mode} data-i="${path}" data-k="${k}"${a ? ` data-a="${a}"` : ''} autocomplete="off">`;
+  }
+  const STAGES = ['Cutting', 'Stitching', 'Handwork', 'Trial', 'Finishing', 'Ready', 'Delivered'];
+  function block(b, tool) {
+    if (b.t === 'in') return `<div class="gc-card"><h4>${esc(b.title)}</h4><div class="gc-grid">${b.fields.map((f) => `<label class="gc-f"><span>${esc(f.l)}</span>${inputHTML(f.p, f.k, f.opts, f.a)}${f.h ? `<em>${esc(f.h)}</em>` : ''}</label>`).join('')}</div></div>`;
+    if (b.t === 'out') return `<div class="gc-card gc-res"><h4>${esc(b.title)}</h4><div class="gc-outs">${b.items.map((o) => `<div class="gc-o${o.big ? ' big' : ''}"><span>${esc(o.l)}</span><b data-o="${o.o}" data-f="${o.f}"></b></div>`).join('')}</div></div>`;
+    if (b.t === 'tbl') {
+      const arr = get(S, b.rows); const n = arr.length;
+      const head = b.cols.map((c) => `<th class="${c.o ? 'o' : ''}">${esc(c.h)}</th>`).join('');
+      const body = Array.from({ length: n }, (_, i) => `<tr>${b.cols.map((c) => {
+        if (c.o) return `<td class="o"><span data-o="${b.ro || b.rows}.${i}.${c.o}" data-f="${c.f}"></span></td>`;
+        const path = c.p ? `${b.rows}.${i}.${c.p}` : `${b.rows}.${i}`;
+        const opts = c.k === 'sel' ? (c.p === 'machine' ? YN : STAGES) : null;
+        const a = c.a ? c.a + '.' + i : null;
+        return `<td>${inputHTML(path, c.k, opts, a, 'sm')}</td>`;
+      }).join('')}</tr>`).join('');
+      return `<div class="gc-card"><h4>${esc(b.title)}</h4><div class="gc-scroll"><table class="gc-t"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+    }
+    if (b.t === 'static') {
+      const n = get(R, b.rows).length;
+      const head = b.cols.map((c) => `<th>${esc(c.h)}</th>`).join('');
+      const body = Array.from({ length: n }, (_, i) => `<tr>${b.cols.map((c) => `<td class="o"><span data-o="${b.rows}.${i}.${c.o}" data-f="${c.f}"></span></td>`).join('')}</tr>`).join('');
+      return `<div class="gc-card"><h4>${esc(b.title)}</h4><div class="gc-scroll"><table class="gc-t"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+    }
+    if (b.t === 'slip') return `<div class="gc-card"><h4>Slip preview</h4><div id="gcSlip"></div><button class="gc-btn" onclick="gcPrintSlip()">🖨️ Print slip (A4)</button></div>`;
+    if (b.t === 'bars') return `<div class="gc-card"><h4>Charts</h4><div id="gcBars"></div></div>`;
+    if (b.t === 'help') return `<div class="gc-card"><h4>Kaise use karein</h4><ol class="gc-help"><li><b>Peele box</b> mein aap type karte hain. <b>Safed box</b> mein hisaab apne aap aata hai.</li><li>Upar ke tabs se 01 se 15 tak koi bhi calculator kholein. Har ek akela bhi chalta hai.</li><li>Kuch peele boxes mein halka "Auto" likha dikhega: yeh pichle calculator se aaya number hai. Aap khud likh dein to wahi chalega.</li><li>Sab kuch sirf is device ke browser mein save hota hai. Database se abhi koi link nahi hai.</li><li>Kisi calculator ko saaf karne ke liye neeche "Clear this calculator" dabayein.</li></ol></div>`;
+    return '';
+  }
+  function slipHTML() {
+    const sl = R.slip, sh = S.shop, s = S.slip; const dt = s.date || E.todayISO();
+    const rows = sl.lines.concat(sl.exLines).map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.name)}</td><td>${esc(l.unit)}</td><td style="text-align:right">${esc(fmt(+l.qty, 'num'))}</td><td style="text-align:right">${inr(+l.rate)}</td><td style="text-align:right">${inr(l.amt)}</td></tr>`).join('');
+    return `<div style="font-family:Arial,sans-serif;color:#222;border:1px solid #bbb;padding:18px;max-width:720px;background:#fff">
+      <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #7B3056;padding-bottom:8px"><div><div style="font-size:22px;font-weight:700;color:#7B3056">${esc(sh.name)}</div><div style="font-size:12px">${esc(sh.address)}<br>Phone: ${esc(sh.phone)}${sh.gstReg === 'Yes' && sh.gstin ? '<br>GSTIN: ' + esc(sh.gstin) : ''}</div></div><div style="text-align:right"><div style="font-size:18px;font-weight:700">ORDER SLIP</div><div style="font-size:12px">${esc(s.copy)}</div></div></div>
+      <table style="width:100%;font-size:13px;margin:8px 0"><tr><td>Order no.: <b>${esc(s.orderNo)}</b></td><td>Date: <b>${esc(fmt(dt, 'date'))}</b></td></tr><tr><td>Customer: <b>${esc(s.customer)}${s.contact ? ', ' + esc(s.contact) : ''}</b></td><td>Phone: <b>${esc(s.phone)}</b></td></tr><tr><td>Design: <b>${esc(sl.design)}</b></td><td>Master: <b>${esc(s.master)}</b></td></tr><tr><td>Trial: <b>${esc(fmt(sl.trial, 'date'))}</b></td><td>Delivery: <b>${esc(fmt(sl.delivery, 'date'))}</b></td></tr>${s.address ? `<tr><td colspan="2">Address: ${esc(s.address)}</td></tr>` : ''}</table>
+      <table style="width:100%;border-collapse:collapse;font-size:13px" border="1" cellpadding="5"><tr style="background:#f3e6ee"><th>#</th><th style="text-align:left">Particulars</th><th>Unit</th><th>Qty</th><th>₹ each</th><th>Amount</th></tr>${rows}</table>
+      <table style="margin-left:auto;margin-top:8px;font-size:13px"><tr><td>Order amount</td><td style="text-align:right">${inr(sl.orderAmt)}</td></tr>${+s.discount > 0 ? `<tr><td>Less: discount</td><td style="text-align:right">-${inr(+s.discount)}</td></tr>` : ''}${S.shop.gstReg === 'Yes' ? `<tr><td>GST @ ${esc(S.shop.gstPct)}%</td><td style="text-align:right">${inr(sl.gst)}</td></tr>` : ''}<tr><td><b>ORDER TOTAL</b></td><td style="text-align:right"><b>${inr(sl.total)}</b></td></tr><tr><td>Advance (${Math.round(sl.advPct * 100)}%)</td><td style="text-align:right">${inr(sl.advance)}</td></tr><tr><td><b>Balance</b></td><td style="text-align:right"><b>${inr(sl.balance)}</b></td></tr></table>
+      <div style="font-size:11px;margin-top:10px"><b>Terms</b><ol style="margin:4px 0 0 16px;padding:0">${s.terms.filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
+      <div style="display:flex;justify-content:space-between;margin-top:34px;font-size:12px"><span>Customer</span><span>For ${esc(sh.name)}</span></div></div>`;
+  }
+  window.gcPrintSlip = function () { const w = window.open('', '_blank'); if (!w) { alert('Pop-up allow karein'); return; } w.document.write('<html><head><title>Order slip</title></head><body style="margin:20px">' + slipHTML() + '<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>'); w.document.close(); };
+  function barsHTML() {
+    const bar = (label, v, max, txt) => `<div class="gc-bar"><span>${esc(label)}</span><i style="width:${max > 0 ? Math.max(0, Math.min(100, v / max * 100)) : 0}%"></i><b>${esc(txt)}</b></div>`;
+    const heads = R.design.heads.filter((h) => h.v > 0); const rec = S.monthly.record.map((r, i) => ({ m: r.month, p: R.monthly.record[i].profit })).filter((x) => x.m && x.p !== '');
+    const bal = S.balance.rows.map((r, i) => ({ c: r.customer, v: R.balance.rows[i].balance })).filter((x) => x.c && x.v > 0);
+    const sec = (t, a, f) => (a.length ? `<h5>${t}</h5>${f}` : '');
+    const mx = (a, k) => Math.max(1, ...a.map((x) => Math.abs(x[k])));
+    return sec('Where the design price goes', heads, heads.map((h) => bar(h.name, h.v, mx(heads, 'v'), inr(h.v))).join('')) + sec('Profit by month', rec, rec.map((x) => bar(x.m, x.p, mx(rec, 'p'), inr(x.p))).join('')) + sec('Balance by customer', bal, bal.map((x) => bar(x.c, x.v, mx(bal, 'v'), inr(x.v))).join('')) || '<p style="color:#888">Charts tab data aane par yahan dikhenge.</p>';
+  }
+
+  function refresh() {
+    R = E.compute(S);
+    const root = document.getElementById('gcBody'); if (!root) return;
+    root.querySelectorAll('[data-o]').forEach((el) => { const v = get(R, el.dataset.o); const t = fmt(v, el.dataset.f); el.textContent = t; if (el.dataset.f === 'flag') el.className = 'gc-flag ' + flagCls(t); });
+    root.querySelectorAll('[data-a]').forEach((el) => { if (el === document.activeElement && false) return; let v; try { v = get({ R, S }, el.dataset.a); } catch (e) {} const k = el.dataset.k; el.placeholder = (el.value === '' && v !== undefined && v !== '' && v !== 0 && v !== null) ? 'Auto: ' + (k === 'pct' ? fmt(+v, 'pct') : k === 'date' ? fmt(v, 'date') : (typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : v)) : ''; });
+    const sl = document.getElementById('gcSlip'); if (sl) sl.innerHTML = slipHTML();
+    const br = document.getElementById('gcBars'); if (br) br.innerHTML = barsHTML();
+  }
+  function fillInputs() {
+    document.querySelectorAll('#gcBody [data-i]').forEach((el) => { const v = get(S, el.dataset.i); if (el.dataset.k === 'pct') el.value = (v === '' || v == null) ? '' : String(Math.round(v * 1e6) / 1e4); else el.value = v == null ? '' : v; });
+  }
+  function render() {
+    const t = TOOLS[cur];
+    const nav = TOOLS.map((x, i) => `<button class="gc-chip${i === cur ? ' on' : ''}" onclick="gcOpen(${i})">${x.icon} ${esc(x.name)}</button>`).join('');
+    document.getElementById('gcBody').innerHTML = `<div class="gc-nav">${nav}</div><h3 class="gc-h">${esc(t.title)}</h3><p class="gc-d">${esc(t.desc)}</p>${t.blocks.map((b) => block(b, t)).join('')}<div class="gc-foot"><button class="gc-btn ghost" onclick="gcClear()">Clear this calculator</button></div>`;
+    fillInputs(); refresh();
+  }
+  window.gcOpen = function (i) { cur = i; render(); window.scrollTo({ top: 0 }); };
+  window.gcClear = function () { const t = TOOLS[cur]; if (!confirm('Is calculator ke sab numbers saaf karein?')) return; const d = E.defaults(); t.keys.forEach((k) => { S[k] = d[k]; }); if (cur === 0) { S.shop.name = 'Gurbani Fashion'; } save(); render(); };
+  document.addEventListener('input', (e) => {
+    const el = e.target; if (!el.dataset || !el.dataset.i || !el.closest('#adminCalc')) return;
+    let v = el.value; const k = el.dataset.k;
+    if (k === 'pct') { v = v.trim() === '' ? '' : parseFloat(v) / 100; if (v !== '' && !isFinite(v)) v = ''; }
+    setp(S, el.dataset.i, v); save(); refresh();
+  });
+  document.addEventListener('change', (e) => { const el = e.target; if (el.dataset && el.dataset.i && el.closest('#adminCalc')) { const k = el.dataset.k; if (k === 'sel' || k === 'date') { setp(S, el.dataset.i, el.value); save(); refresh(); } } });
+  window.loadCalculatorsTab = function () { if (!S) load(); R = E.compute(S); render(); };
+  window.__gc = { get S() { return S; }, set S(v) { S = v; }, refresh, render, load, TOOLS };
+})();
 
   </script>
     <!-- FOOTER -->
